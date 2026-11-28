@@ -6,7 +6,10 @@ import { fmtRange } from "../../lib/format";
 import type { HoverHandler, SelectHandler } from "./types";
 
 function fillColor(feature: PlotFeature, view: "satellite" | "map" | "3d_energy", colors: ThemeColors) {
-  if (view === "map") return colors[`crop-${feature.properties.crop === "unknown" ? "sugarcane" : feature.properties.crop}`];
+  if (view === "map") {
+    if (feature.properties.crop === "unknown") return colors["plot-estimated-fill"];
+    return colors[`crop-${feature.properties.crop}`];
+  }
   switch (feature.properties.status) {
     case "listed":
     case "grouped":
@@ -49,7 +52,9 @@ function onFeatureHover(info: PickingInfo<PlotFeature>, onHover: HoverHandler) {
     id: properties.id,
     x: info.x,
     y: info.y,
-    label: `Plot ${properties.id} · ${properties.crop} · ${properties.status} · ${fmtRange(properties.est.tonnes.low, properties.est.tonnes.high, "t")}`,
+    label: properties.est
+      ? `Plot ${properties.id} · ${properties.crop} · ${properties.status} · ${fmtRange(properties.est.tonnes.low, properties.est.tonnes.high, "t")}`
+      : `Plot ${properties.id} · ${properties.crop} · ${properties.status} · no estimate available`,
   });
 }
 
@@ -61,7 +66,10 @@ export function createPlotLayers(
   onHover: HoverHandler,
   onSelect: SelectHandler,
 ) {
-  const maxEnergy = Math.max(0, ...data.map(({ properties }) => properties.est.mwh_electric));
+  const maxEnergy = Math.max(
+    0,
+    ...data.map(({ properties }) => properties.est?.mwh_electric ?? 0),
+  );
   const plots = new GeoJsonLayer<PlotFeature>({
     id: "plots",
     data,
@@ -79,7 +87,8 @@ export function createPlotLayers(
     lineWidthMinPixels: 1,
     getElevation: (feature) => {
       if (maxEnergy <= 0) return 0;
-      return ((feature as unknown as PlotFeature).properties.est.mwh_electric / maxEnergy) * 600;
+      const energy = (feature as unknown as PlotFeature).properties.est?.mwh_electric ?? 0;
+      return (energy / maxEnergy) * 600;
     },
     elevationScale: 1,
     updateTriggers: {

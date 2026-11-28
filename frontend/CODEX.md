@@ -2,6 +2,13 @@
 
 Record each ticket's prompt, files produced, checks performed, and any human corrections below.
 
+## FE-02 — CT-01 nullable estimate compatibility
+
+- Prompt: align the frontend plot contract and map layer with CT-01; include an unknown-crop fixture; avoid estimate rendering/extrusion when `est` is null and avoid zero-energy division.
+- Files: `src/api/types.ts`, `src/api/fixtures/demo.json`, `src/map/layers/plots.ts`.
+- Checks: not run in this workspace.
+- Human correction: unknown crops use the neutral estimated-plot fill instead of being colored as sugarcane.
+
 ## FE-00 — Frontend scaffold correction
 
 - Prompt: Align the starter with SPEC §9.5 and §9.1; add responsive shell, design tokens, fonts, required tooling/dependencies, Vite env types, and a first real test.

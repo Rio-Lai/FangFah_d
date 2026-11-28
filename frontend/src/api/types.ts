@@ -25,7 +25,7 @@ export interface PlotProps {
   photo_check: { residue_present: boolean; looks_burned: boolean; bale_count: number | null; confidence: number } | null;
   owner_alias: string | null;
   listed_at: string | null;
-  est: Estimate;
+  est: Estimate | null;
   source: Source;
 }
 export type PlotFeature = GeoJSON.Feature<GeoJSON.Polygon, PlotProps>;

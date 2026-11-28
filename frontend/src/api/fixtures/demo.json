@@ -83,6 +83,17 @@
           },
           "source": "SAMPLE"
         }
+      },
+      {
+        "type": "Feature",
+        "geometry": { "type": "Polygon", "coordinates": [[[100.315, 15.245], [100.316, 15.245], [100.316, 15.246], [100.315, 15.246], [100.315, 15.245]]] },
+        "properties": {
+          "id": "NS-030", "crop": "unknown", "crop_confidence": 0.2, "area_rai": 10,
+          "status": "estimated", "group_id": null,
+          "harvest": { "declared": null, "satellite": null },
+          "ndvi_series": [], "fire_check": null, "photo_check": null,
+          "owner_alias": null, "listed_at": null, "est": null, "source": "SAMPLE"
+        }
       }
     ]
   },
