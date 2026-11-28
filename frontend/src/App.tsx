@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { advanceMockStep, isMockMode } from "./api/client";
 
 const narrowViewport = () =>
   typeof window !== "undefined" && window.matchMedia("(max-width: 1099px)").matches;
@@ -15,7 +16,10 @@ export function App() {
         (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
       if (isEditing || event.altKey || event.ctrlKey || event.metaKey) return;
 
-      if (event.key === "[") {
+      if (event.code === "Space" && isMockMode) {
+        event.preventDefault();
+        advanceMockStep(event.shiftKey ? -1 : 1);
+      } else if (event.key === "[") {
         event.preventDefault();
         setLeftCollapsed((collapsed) => !collapsed);
       } else if (event.key === "]") {

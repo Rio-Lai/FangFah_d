@@ -1,0 +1,128 @@
+{
+  "national": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": { "type": "MultiPolygon", "coordinates": [[[[100.0, 15.0], [100.7, 15.0], [100.7, 15.7], [100.0, 15.7], [100.0, 15.0]]]] },
+        "properties": {
+          "code": "TH-60",
+          "name_th": "นครสวรรค์",
+          "name_en": "Nakhon Sawan",
+          "est_tonnes": { "low": 120000, "mid": 180000, "high": 240000 },
+          "est_mwh": { "low": 125000, "mid": 190000, "high": 255000 },
+          "by_crop": { "sugarcane": 82000, "rice": 76000, "maize": 22000 },
+          "hotspots_last_season": 74,
+          "detailed": true,
+          "source": "SAMPLE"
+        }
+      }
+    ]
+  },
+  "tile": {
+    "bounds": [100.2, 15.1, 100.4, 15.3],
+    "district": "Takhli",
+    "province": "Nakhon Sawan",
+    "imagery_date": null,
+    "png_url": null,
+    "source": "SAMPLE"
+  },
+  "plots": {
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "type": "Feature",
+        "geometry": { "type": "Polygon", "coordinates": [[[100.29, 15.23], [100.292, 15.23], [100.292, 15.232], [100.29, 15.232], [100.29, 15.23]]] },
+        "properties": {
+          "id": "NS-014", "crop": "sugarcane", "crop_confidence": 0.91, "area_rai": 20,
+          "status": "estimated", "group_id": null,
+          "harvest": { "declared": "2027-01-15", "satellite": "2026-01-15" },
+          "ndvi_series": [
+            { "month": "2025-11", "ndvi": 0.31 }, { "month": "2025-12", "ndvi": 0.35 },
+            { "month": "2026-01", "ndvi": 0.41 }, { "month": "2026-02", "ndvi": 0.48 },
+            { "month": "2026-03", "ndvi": 0.55 }, { "month": "2026-04", "ndvi": 0.62 },
+            { "month": "2026-05", "ndvi": 0.67 }, { "month": "2026-06", "ndvi": 0.7 },
+            { "month": "2026-07", "ndvi": 0.68 }, { "month": "2026-08", "ndvi": 0.61 },
+            { "month": "2026-09", "ndvi": 0.52 }, { "month": "2026-10", "ndvi": 0.4 }
+          ],
+          "fire_check": { "checked_at": "2026-11-28T00:00:00Z", "hotspots_500m": 0, "nearest_m": null },
+          "photo_check": null, "owner_alias": null, "listed_at": null,
+          "est": {
+            "tonnes": { "low": 16.8, "mid": 24, "high": 31.2 },
+            "mwh_electric": 25, "mwh_heat": 100,
+            "baht": { "low": 15120, "mid": 21600, "high": 28080 },
+            "formula": "20 rai × 2.4 t/rai × 50% = 24 t",
+            "price_baht_per_t": 900, "price_source": "Mitr Phol cane-leaf buying scheme (2024/25)", "source": "SAMPLE"
+          },
+          "source": "SAMPLE"
+        }
+      },
+      {
+        "type": "Feature",
+        "geometry": { "type": "Polygon", "coordinates": [[[100.302, 15.236], [100.304, 15.236], [100.304, 15.238], [100.302, 15.238], [100.302, 15.236]]] },
+        "properties": {
+          "id": "NS-021", "crop": "sugarcane", "crop_confidence": 0.86, "area_rai": 18,
+          "status": "listed", "group_id": null,
+          "harvest": { "declared": "2027-01-18", "satellite": "2026-01-18" },
+          "ndvi_series": [
+            { "month": "2025-11", "ndvi": 0.29 }, { "month": "2025-12", "ndvi": 0.33 },
+            { "month": "2026-01", "ndvi": 0.4 }, { "month": "2026-02", "ndvi": 0.47 },
+            { "month": "2026-03", "ndvi": 0.54 }, { "month": "2026-04", "ndvi": 0.6 },
+            { "month": "2026-05", "ndvi": 0.66 }, { "month": "2026-06", "ndvi": 0.69 },
+            { "month": "2026-07", "ndvi": 0.65 }, { "month": "2026-08", "ndvi": 0.59 },
+            { "month": "2026-09", "ndvi": 0.5 }, { "month": "2026-10", "ndvi": 0.38 }
+          ],
+          "fire_check": { "checked_at": "2026-11-28T00:00:00Z", "hotspots_500m": 0, "nearest_m": null },
+          "photo_check": null, "owner_alias": "Farmer B", "listed_at": "2026-11-28T08:00:00Z",
+          "est": {
+            "tonnes": { "low": 15.12, "mid": 21.6, "high": 28.08 },
+            "mwh_electric": 22.5, "mwh_heat": 90,
+            "baht": { "low": 13608, "mid": 19440, "high": 25272 },
+            "formula": "18 rai × 2.4 t/rai × 50% = 21.6 t",
+            "price_baht_per_t": 900, "price_source": "Mitr Phol cane-leaf buying scheme (2024/25)", "source": "SAMPLE"
+          },
+          "source": "SAMPLE"
+        }
+      }
+    ]
+  },
+  "groups": [],
+  "group": {
+    "id": "G-TAKHLI-01", "name": "Takhli 01", "plot_ids": ["NS-014", "NS-021"],
+    "total_tonnes": { "low": 31.92, "mid": 45.6, "high": 59.28 },
+    "harvest_window": ["2027-01-15", "2027-01-18"],
+    "hull": { "type": "Polygon", "coordinates": [[[100.289, 15.229], [100.305, 15.235], [100.305, 15.239], [100.289, 15.233], [100.289, 15.229]]] },
+    "centroid": [100.298, 15.234], "nearest_buyer_km": 4.2, "status": "forming", "plan": null, "requests": []
+  },
+  "buyers": [
+    {
+      "id": "B-KTIS", "name": "KTIS (Kaset Thai)", "kind": "sugar_mill", "lnglat": [100.34, 15.25],
+      "crops": ["sugarcane"], "price_baht_per_t": { "sugarcane": 900 },
+      "source": "SAMPLE", "location_source": "approx"
+    },
+    {
+      "id": "B-DEMO", "name": "Demo Mill", "kind": "sugar_mill", "lnglat": [100.31, 15.27],
+      "crops": ["sugarcane", "rice", "maize", "cassava"],
+      "price_baht_per_t": { "sugarcane": 900, "rice": 1250, "maize": 600, "cassava": 500 },
+      "source": "SAMPLE", "location_source": "approx"
+    }
+  ],
+  "search": { "groups": [], "listings": [] },
+  "sample_distance_km": 4.2,
+  "threads": [
+    { "id": "T-ACTIVITY", "kind": "activity", "ref_id": null, "title": "Activity", "unread": 0, "last_message_at": "2026-11-28T08:00:00Z" }
+  ],
+  "groupThread": { "id": "T-G-TAKHLI-01", "kind": "group", "ref_id": "G-TAKHLI-01", "title": "Takhli 01", "unread": 0, "last_message_at": "2026-11-28T08:00:00Z" },
+  "messages": [
+    { "id": "M-001", "thread_id": "T-ACTIVITY", "author": "system", "kind": "system", "text": "Demo activity will appear here.", "created_at": "2026-11-28T08:00:00Z" }
+  ],
+  "hotspots": [],
+  "state": { "plots": [{ "id": "NS-014", "status": "estimated" }, { "id": "NS-021", "status": "listed" }], "groups": [], "last_message_id": "M-001" },
+  "assistant": { "answer": "This SAMPLE plot is a 20 rai sugarcane field. Its estimate uses plot area and the stated residue factors; it is not measured from imagery.", "actions": [], "model": "mock" },
+  "request": {
+    "id": "R-001", "buyer_id": "B-DEMO", "group_id": "G-TAKHLI-01", "price_baht_per_t": 900,
+    "status": "sent", "answers": { "NS-014": "waiting", "NS-021": "yes" }, "created_at": "2026-11-28T08:00:00Z"
+  },
+  "message": { "id": "M-002", "thread_id": "T-ACTIVITY", "author": "Demo Mill", "kind": "text", "text": "Sample message", "created_at": "2026-11-28T08:00:00Z" },
+  "tilePng": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 2'%3E%3C/svg%3E"
+}
