@@ -1,0 +1,1 @@
+"""FangFah API application."""

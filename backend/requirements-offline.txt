@@ -1,0 +1,7 @@
+pystac-client
+planetary-computer
+stackstac
+numpy
+pillow
+rasterio
+geopandas
