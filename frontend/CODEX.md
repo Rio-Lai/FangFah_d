@@ -50,3 +50,10 @@ Record each ticket's prompt, files produced, checks performed, and any human cor
 - Files produced: `src/farm3d/FarmView.tsx`; updated `src/map/layers/plots.ts`, `src/map/MapView.tsx`, `src/state/store.ts`, `src/App.tsx`, and `src/theme/tokens.css`.
 - Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed. Vite reports the existing large MapLibre and deck.gl chunk advisory.
 - Human corrections: none recorded.
+
+## FE-80 — Demo controls and replay
+
+- Prompt: Add `?demo=1` and `D` demo mode, Space/Shift+Space replay, keyboard help, and keep map shortcuts available.
+- Files produced: updated `src/App.tsx`, `src/api/client.ts`, `src/map/MapView.tsx`, and `src/theme/tokens.css`.
+- Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed. Vite reports the existing large MapLibre and deck.gl chunk advisory.
+- Human corrections: none recorded.

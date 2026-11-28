@@ -94,6 +94,7 @@ button { cursor: pointer; }
 .panel-toggle { display: inline-grid; width: 27px; height: 27px; place-items: center; border: 1px solid var(--forest-3); border-radius: 6px; background: var(--forest-2); color: var(--cream); }
 .panel-toggle:hover, .panel-toggle:focus-visible { border-color: var(--gold); color: var(--gold); }
 .sample-badge { display: inline-flex; align-items: center; min-height: 20px; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: var(--forest); font-size: 9px; font-weight: 700; letter-spacing: .08em; white-space: nowrap; }
+.demo-badge { display: inline-flex; align-items: center; min-height: 20px; padding: 2px 8px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); font: 600 9px "IBM Plex Mono", monospace; letter-spacing: .05em; white-space: nowrap; }
 .persona { color: var(--cream); font-size: 11px; white-space: nowrap; }
 .panel {
   position: absolute;
@@ -155,6 +156,17 @@ button { cursor: pointer; }
 .province-detail dt { color: var(--muted); }
 .province-detail dd { margin: 0; color: var(--forest); font-weight: 600; text-align: right; }
 .province-detail .province-source { margin: 12px 0 0; color: var(--muted); font-size: 9px; }
+.demo-error { position: fixed; right: 16px; bottom: 16px; z-index: 7; max-width: 320px; border-color: var(--fire); }
+.help-backdrop { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--forest) 72%, transparent); }
+.help-dialog { width: min(520px, 100%); max-height: min(680px, 90vh); overflow: auto; padding: 18px; }
+.help-dialog > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.help-dialog h2 { margin: 4px 0 0; color: var(--forest); font: 600 20px "Space Grotesk", sans-serif; }
+.help-close { width: 28px; height: 28px; border: 1px solid color-mix(in srgb, var(--forest) 18%, transparent); border-radius: 6px; background: var(--cream); color: var(--forest); font-size: 18px; }
+.help-dialog dl { display: grid; gap: 0; margin: 0; }
+.help-dialog dl div { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--forest) 12%, transparent); }
+.help-dialog dt { color: var(--muted); font-size: 11px; }
+.help-dialog dd { display: flex; align-items: center; gap: 3px; margin: 0; white-space: nowrap; }
+kbd { min-width: 21px; padding: 3px 6px; border: 1px solid color-mix(in srgb, var(--forest) 20%, transparent); border-radius: 5px; background: var(--cream); color: var(--forest); font: 500 10px "IBM Plex Mono", monospace; text-align: center; }
 .farm-view { position: absolute; bottom: var(--map-inset); left: calc(var(--left-panel-width) + var(--map-inset)); z-index: 3; display: grid; grid-template-rows: auto auto 126px auto; width: min(420px, calc(100% - var(--left-panel-width) - var(--right-panel-width) - 48px)); overflow: hidden; border: 1px solid var(--gold-deep); border-radius: 10px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 30px color-mix(in srgb, var(--forest) 36%, transparent); }
 .left-collapsed .farm-view { left: var(--map-inset); width: min(420px, calc(100% - var(--right-panel-width) - 2 * var(--map-inset))); }
 .farm-view.is-expanded { position: fixed; inset: 7vh 7vw; z-index: 8; width: auto; grid-template-rows: auto auto minmax(140px, 1fr) auto; }

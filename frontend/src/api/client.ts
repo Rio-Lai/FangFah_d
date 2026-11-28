@@ -172,6 +172,7 @@ function resetMockState() {
   messages = clone(fixtures.messages);
   requests = [];
   demoStep = 2;
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("fangfah:demo-reset"));
 }
 
 function replayStep(step: number) {

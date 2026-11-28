@@ -117,6 +117,21 @@ export function MapView() {
   }, []);
 
   useEffect(() => {
+    const handleDemoReset = () => {
+      window.setTimeout(() => {
+        void Promise.all([apiGet<PlotsResponse>("/api/plots"), apiGet<Group[]>("/api/groups")])
+          .then(([plotsResponse, groups]) => {
+            setPlots(plotsResponse.features);
+            setGroups(groups);
+            setPulsePlotId(null);
+          });
+      }, 0);
+    };
+    window.addEventListener("fangfah:demo-reset", handleDemoReset);
+    return () => window.removeEventListener("fangfah:demo-reset", handleDemoReset);
+  }, []);
+
+  useEffect(() => {
     if (!isLoaded) return;
     let cancelled = false;
     void Promise.all([
