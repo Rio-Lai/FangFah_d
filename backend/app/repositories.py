@@ -41,7 +41,11 @@ def initialize_database(reset: bool = False) -> None:
 def _load_seed_into_db(db: sqlite3.Connection) -> None:
     for table in ("plots", "groups_data", "buyers", "threads", "messages", "events", "requests", "drafts", "users", "assistant_log"):
         db.execute(f"DELETE FROM {table}")
-    for feature in plots_geojson().get("features", []):
+    # Read the source GeoJSON directly: plots_geojson() prefers persisted rows,
+    # which would return the old contents while a reset transaction is still
+    # deleting and reloading the database.
+    seed_plots = load_seed("plots.geojson", {"type": "FeatureCollection", "features": []})
+    for feature in seed_plots.get("features", []):
         props = feature.get("properties", {})
         plot_id = props.get("id")
         if not plot_id:

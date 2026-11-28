@@ -15,6 +15,7 @@ from typing import Any
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from dotenv import load_dotenv
 from pyproj import Transformer
 from shapely.geometry import Polygon, box, shape, mapping
 from shapely.ops import transform as transform_geometry
@@ -24,6 +25,7 @@ from shapely.ops import transform as transform_geometry
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
+load_dotenv(BACKEND_ROOT / ".env")
 
 RAI_M2 = 1600.0
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
@@ -529,7 +531,6 @@ def main() -> None:
                          "properties": props})
 
     collection = {"type": "FeatureCollection", "features": features}
-    (out / "plots.geojson").write_text(json.dumps(collection, ensure_ascii=False), encoding="utf-8")
     (out / "buyers.json").write_text(
         json.dumps(buyer_seeds(args.center_lon, args.center_lat, ktis_fallback=ktis), ensure_ascii=False, indent=2), encoding="utf-8")
     west, south, east, north = bounds
@@ -545,6 +546,9 @@ def main() -> None:
                                                    "nearest_m": round(min(nearby) * 1000) if nearby else None}
                                                   if os.environ.get("FIRMS_MAP_KEY") else None)
     (out / "hotspots.json").write_text(json.dumps(hotspots, ensure_ascii=False), encoding="utf-8")
+    # Fire checks are attached after download, so write the plot layer only
+    # once those properties have been populated.
+    (out / "plots.geojson").write_text(json.dumps(collection, ensure_ascii=False), encoding="utf-8")
     if tile["source"] == "SAMPLE":
         write_placeholder_png(out / "tile_s2.png")
     (out / "tile.json").write_text(json.dumps(tile, ensure_ascii=False, indent=2), encoding="utf-8")
