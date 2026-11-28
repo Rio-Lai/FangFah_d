@@ -7,6 +7,7 @@ import { useAppStore } from "../state/store";
 import { getThemeColors } from "../theme/theme";
 import { addTerrain, styleForBasemap } from "./basemaps";
 import { cameraPadding, cameraPresets, flyToPreset, playIntro } from "./camera";
+import { Legend } from "./Legend";
 import { createBuyerLayer } from "./layers/buyers";
 import { createGroupLayers } from "./layers/groups";
 import type { MapHit } from "./layers/types";
@@ -253,6 +254,7 @@ export function MapView() {
       <div className="map-label">
         Thailand <span>›</span> Nakhon Sawan <span>›</span> Takhli tile
       </div>
+      <Legend view={view} />
       <div className="map-canvas" ref={containerRef} aria-label="Interactive FangFah map" />
       {tile && isTileZoom && (
         <div className="imagery-badge">Sentinel-2 · {tile.imagery_date ?? "SAMPLE"}</div>

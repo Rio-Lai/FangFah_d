@@ -29,3 +29,10 @@ Record each ticket's prompt, files produced, checks performed, and any human cor
 - Files produced: `src/map/layers/types.ts`, `src/map/layers/plots.ts`, `src/map/layers/groups.ts`, `src/map/layers/buyers.ts`; updated `src/map/MapView.tsx` and `src/theme/tokens.css`; added `@deck.gl/extensions` for dashed group hulls.
 - Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed. Vite reports the existing large MapLibre and deck.gl chunk advisory.
 - Human corrections: none recorded.
+
+## FE-13 — View switcher
+
+- Prompt: Add Satellite, Map, and 3D energy selection in the header, cycle them with `V`, and update the map legend for each view.
+- Files produced: `src/map/Legend.tsx`; updated `src/App.tsx`, `src/map/MapView.tsx`, and `src/theme/tokens.css`.
+- Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed. Vite reports the existing large MapLibre and deck.gl chunk advisory.
+- Human corrections: none recorded.

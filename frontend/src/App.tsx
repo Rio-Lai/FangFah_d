@@ -3,11 +3,16 @@ import { advanceMockStep, isMockMode } from "./api/client";
 import { MapView } from "./map/MapView";
 import { useAppStore } from "./state/store";
 
+const P0_VIEWS = ["satellite", "map", "3d_energy"] as const;
+const VIEW_LABELS = { satellite: "Satellite", map: "Map", "3d_energy": "3D" } as const;
+
 export function App() {
   const leftCollapsed = useAppStore((state) => state.leftCollapsed);
   const rightCollapsed = useAppStore((state) => state.rightCollapsed);
   const setLeftCollapsed = useAppStore((state) => state.setLeftCollapsed);
   const setRightCollapsed = useAppStore((state) => state.setRightCollapsed);
+  const view = useAppStore((state) => state.view);
+  const setView = useAppStore((state) => state.setView);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -26,11 +31,14 @@ export function App() {
       } else if (event.key === "]") {
         event.preventDefault();
         setRightCollapsed(!rightCollapsed);
+      } else if (event.key.toLowerCase() === "v") {
+        const currentIndex = P0_VIEWS.indexOf(view as (typeof P0_VIEWS)[number]);
+        setView(P0_VIEWS[(currentIndex + 1) % P0_VIEWS.length] ?? "satellite");
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [leftCollapsed, rightCollapsed, setLeftCollapsed, setRightCollapsed]);
+  }, [leftCollapsed, rightCollapsed, setLeftCollapsed, setRightCollapsed, setView, view]);
 
   const shellClasses = [
     "app-shell",
@@ -49,6 +57,20 @@ export function App() {
           <span lang="th">ฟางฟ้า</span>
         </strong>
         <span className="sample-badge">SAMPLE DATA</span>
+        <nav className="view-switcher" aria-label="Map view">
+          {P0_VIEWS.map((option) => (
+            <button
+              key={option}
+              className="view-option"
+              type="button"
+              aria-pressed={view === option}
+              title={`${VIEW_LABELS[option]} view`}
+              onClick={() => setView(option)}
+            >
+              {VIEW_LABELS[option]}
+            </button>
+          ))}
+        </nav>
         <span className="persona">View as: Buyer</span>
         <nav className="topbar-actions" aria-label="Panel controls">
           <button
