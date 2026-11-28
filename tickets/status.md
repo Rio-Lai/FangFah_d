@@ -23,3 +23,7 @@ Status reflects code present on `codex/backend-wave1` as of 2026-11-28. No tests
 - Rio: FE-02 must sync `PlotProps.est: Estimate | null` and unknown-crop UI behavior from CT-01; then continue frontend tickets in `tickets/rio.md`.
 - Ake: follow `tickets/ake.md`; begin with farmer-flow rehearsal and record only non-sensitive observations under `demo/`.
 - Neil: make local `.env` values yourself when the corresponding live integration ticket starts. No real API, LINE, ngrok, or reset token is in Git.
+
+## Review note from FangFah_Codex_Review.pdf
+
+Rio's pushed FE-00 branch owns frontend/src/lib/format.ts. That file was removed from codex/backend-wave1 to prevent a merge conflict; FE-20 formatting belongs to Rio. Rio's FE-12 branch currently dereferences properties.est without a null guard, so CT-01 requires FE-02 before those branches are integrated. The backend branch remains separate from main until a PR is opened and reviewed.
