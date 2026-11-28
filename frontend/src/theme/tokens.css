@@ -155,6 +155,34 @@ button { cursor: pointer; }
 .province-detail dt { color: var(--muted); }
 .province-detail dd { margin: 0; color: var(--forest); font-weight: 600; text-align: right; }
 .province-detail .province-source { margin: 12px 0 0; color: var(--muted); font-size: 9px; }
+.farm-view { position: absolute; bottom: var(--map-inset); left: calc(var(--left-panel-width) + var(--map-inset)); z-index: 3; display: grid; grid-template-rows: auto auto 126px auto; width: min(420px, calc(100% - var(--left-panel-width) - var(--right-panel-width) - 48px)); overflow: hidden; border: 1px solid var(--gold-deep); border-radius: 10px; background: var(--paper); color: var(--ink); box-shadow: 0 10px 30px color-mix(in srgb, var(--forest) 36%, transparent); }
+.left-collapsed .farm-view { left: var(--map-inset); width: min(420px, calc(100% - var(--right-panel-width) - 2 * var(--map-inset))); }
+.farm-view.is-expanded { position: fixed; inset: 7vh 7vw; z-index: 8; width: auto; grid-template-rows: auto auto minmax(140px, 1fr) auto; }
+.farm-view-header { display: flex; align-items: center; justify-content: space-between; min-width: 0; padding: 8px 10px; background: var(--forest); color: var(--cream); }
+.farm-view-header > div:first-child { display: grid; gap: 2px; }
+.farm-view-header strong { font: 600 12px "Space Grotesk", sans-serif; }
+.farm-view-actions { display: flex; gap: 4px; }
+.farm-icon-button { display: grid; width: 25px; height: 25px; place-items: center; border: 1px solid var(--forest-3); border-radius: 5px; background: var(--forest-2); color: var(--cream); font-size: 15px; }
+.farm-icon-button:hover, .farm-icon-button:focus-visible { border-color: var(--gold); color: var(--gold); }
+.farm-modes { display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-bottom: 1px solid color-mix(in srgb, var(--forest) 12%, transparent); }
+.farm-modes button { padding: 4px 8px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: 10px; }
+.farm-modes button[aria-pressed="true"] { background: var(--forest); color: var(--cream); }
+.farm-energy-value { margin-left: auto; color: var(--gold-deep); font: 600 11px "IBM Plex Mono", monospace; }
+.farm-map { position: relative; min-height: 126px; overflow: hidden; background: var(--forest-2); }
+.farm-view.is-expanded .farm-map { min-height: 140px; }
+.farm-loading { position: absolute; top: 50%; left: 50%; color: var(--cream); font-size: 10px; transform: translate(-50%, -50%); }
+.farm-view .maplibregl-ctrl-bottom-right { right: 5px; bottom: 5px; }
+.farm-view .maplibregl-ctrl-attrib { font-size: 8px; }
+.farm-timeline { padding: 8px 10px 7px; }
+.farm-timeline-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.farm-timeline-heading strong { color: var(--forest); font: 500 10px "IBM Plex Mono", monospace; }
+.farm-sparkline { display: block; width: 100%; height: 24px; margin-top: 3px; overflow: visible; }
+.farm-timeline input[type="range"] { display: block; width: 100%; height: 12px; margin: 1px 0; accent-color: var(--gold-deep); }
+.farm-month-ticks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: -1px; }
+.farm-month-ticks button { padding: 2px 0; border: 0; background: transparent; color: var(--muted); font: 9px "IBM Plex Mono", monospace; }
+.farm-month-ticks button[aria-current="date"] { color: var(--gold-deep); font-weight: 700; }
+.farm-harvest-labels { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 4px; color: var(--muted); font-size: 9px; }
+.farm-timeline > p { margin: 5px 0 0; color: var(--muted); font-size: 9px; line-height: 1.35; }
 .maplibregl-ctrl-attrib { font: 10px "IBM Plex Sans", sans-serif; }
 .maplibregl-ctrl-bottom-right { right: calc(var(--right-panel-width) + var(--map-inset)); bottom: var(--map-inset); }
 .right-collapsed .maplibregl-ctrl-bottom-right { right: var(--map-inset); }
@@ -165,11 +193,15 @@ button { cursor: pointer; }
   .topbar { gap: 8px; padding-inline: 8px; }
   .map-label { top: 10px; }
   .imagery-badge { top: 52px; }
+  .farm-view { width: min(420px, calc(100% - 2 * var(--map-inset))); }
 }
 @media (max-width: 640px) {
   .topbar .sample-badge, .persona { display: none; }
   .view-option { padding-inline: 5px; font-size: 9px; }
   .brand [lang="th"] { display: none; }
+  .farm-view { left: var(--map-inset); width: calc(100% - 2 * var(--map-inset)); }
+  .left-collapsed .farm-view { width: calc(100% - 2 * var(--map-inset)); }
+  .farm-view.is-expanded { inset: 3vh 3vw; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }

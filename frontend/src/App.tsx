@@ -15,6 +15,9 @@ export function App() {
   const view = useAppStore((state) => state.view);
   const setView = useAppStore((state) => state.setView);
   const selectedProvince = useAppStore((state) => state.selectedProvince);
+  const selectedId = useAppStore((state) => state.selectedId);
+  const farmPlotId = useAppStore((state) => state.farmPlotId);
+  const openFarmView = useAppStore((state) => state.openFarmView);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -36,11 +39,14 @@ export function App() {
       } else if (event.key.toLowerCase() === "v") {
         const currentIndex = P0_VIEWS.indexOf(view as (typeof P0_VIEWS)[number]);
         setView(P0_VIEWS[(currentIndex + 1) % P0_VIEWS.length] ?? "satellite");
+      } else if (event.key.toLowerCase() === "f" && !farmPlotId && selectedId?.startsWith("NS-")) {
+        event.preventDefault();
+        openFarmView(selectedId);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [leftCollapsed, rightCollapsed, setLeftCollapsed, setRightCollapsed, setView, view]);
+  }, [farmPlotId, leftCollapsed, openFarmView, rightCollapsed, selectedId, setLeftCollapsed, setRightCollapsed, setView, view]);
 
   const shellClasses = [
     "app-shell",

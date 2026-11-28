@@ -43,3 +43,10 @@ Record each ticket's prompt, files produced, checks performed, and any human cor
 - Files produced: `src/map/layers/provinces.ts`; updated `src/state/store.ts`, `src/map/MapView.tsx`, `src/map/Legend.tsx`, `src/App.tsx`, and `src/theme/tokens.css`.
 - Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed. Vite reports the existing large MapLibre and deck.gl chunk advisory.
 - Human corrections: none recorded.
+
+## FE-40 — Farm view
+
+- Prompt: Add a plot farm inset/modal with Satellite, NDVI, and Energy modes, harvest markers, and a selectable twelve-month NDVI timeline.
+- Files produced: `src/farm3d/FarmView.tsx`; updated `src/map/layers/plots.ts`, `src/map/MapView.tsx`, `src/state/store.ts`, `src/App.tsx`, and `src/theme/tokens.css`.
+- Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed. Vite reports the existing large MapLibre and deck.gl chunk advisory.
+- Human corrections: none recorded.

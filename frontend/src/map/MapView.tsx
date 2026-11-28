@@ -7,6 +7,7 @@ import { useAppStore } from "../state/store";
 import { getThemeColors } from "../theme/theme";
 import { addTerrain, styleForBasemap } from "./basemaps";
 import { cameraPadding, cameraPresets, flyToPreset, playIntro } from "./camera";
+import { FarmView } from "../farm3d/FarmView";
 import { Legend } from "./Legend";
 import { createBuyerLayer } from "./layers/buyers";
 import { createGroupLayers } from "./layers/groups";
@@ -64,6 +65,9 @@ export function MapView() {
   const rightCollapsed = useAppStore((state) => state.rightCollapsed);
   const select = useAppStore((state) => state.select);
   const setSelectedProvince = useAppStore((state) => state.setSelectedProvince);
+  const farmPlotId = useAppStore((state) => state.farmPlotId);
+  const openFarmView = useAppStore((state) => state.openFarmView);
+  const closeFarmView = useAppStore((state) => state.closeFarmView);
   const basemap = basemapForView(view);
   const padding = useMemo(
     () => cameraPadding(leftCollapsed, rightCollapsed),
@@ -201,12 +205,12 @@ export function MapView() {
           setHovered,
           onSelectProvince,
         ) : []),
-        ...createPlotLayers(plots, view === "3d_energy" ? "3d_energy" : view === "map" ? "map" : "satellite", colors, pulsePlotId, setHovered, onSelect),
+        ...createPlotLayers(plots, view === "3d_energy" ? "3d_energy" : view === "map" ? "map" : "satellite", colors, pulsePlotId, setHovered, onSelect, openFarmView),
         ...createGroupLayers(groups, colors, setHovered, onSelect),
         createBuyerLayer(buyers, colors, setHovered, onSelect),
       ],
     });
-  }, [buyers, groups, isLoaded, isNationalView, national, plots, presets, pulsePlotId, select, setSelectedProvince, view]);
+  }, [buyers, groups, isLoaded, isNationalView, national, openFarmView, plots, presets, pulsePlotId, select, setSelectedProvince, view]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -293,6 +297,7 @@ export function MapView() {
         </div>
       )}
       {mapError && <div className="map-error card" role="status">Map data unavailable: {mapError}</div>}
+      {farmPlotId && <FarmView plotId={farmPlotId} onClose={closeFarmView} />}
     </section>
   );
 }

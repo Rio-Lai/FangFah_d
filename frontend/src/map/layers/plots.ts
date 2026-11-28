@@ -60,8 +60,10 @@ export function createPlotLayers(
   pulsePlotId: string | null,
   onHover: HoverHandler,
   onSelect: SelectHandler,
+  onOpenFarm: SelectHandler,
 ) {
   const maxEnergy = Math.max(0, ...data.map(({ properties }) => properties.est.mwh_electric));
+  let lastClick: { id: string; at: number } | null = null;
   const plots = new GeoJsonLayer<PlotFeature>({
     id: "plots",
     data,
@@ -90,7 +92,16 @@ export function createPlotLayers(
     onHover: (info) => onFeatureHover(info as PickingInfo<PlotFeature>, onHover),
     onClick: (info) => {
       const feature = info.object as PlotFeature | undefined;
-      if (feature) onSelect(feature.properties.id);
+      if (!feature) return;
+      const id = feature.properties.id;
+      const now = performance.now();
+      if (lastClick?.id === id && now - lastClick.at < 400) {
+        onOpenFarm(id);
+        lastClick = null;
+        return;
+      }
+      lastClick = { id, at: now };
+      onSelect(id);
     },
   });
 
