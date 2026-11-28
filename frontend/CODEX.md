@@ -36,3 +36,10 @@ Record each ticket's prompt, files produced, checks performed, and any human cor
 - Files produced: `src/map/Legend.tsx`; updated `src/App.tsx`, `src/map/MapView.tsx`, and `src/theme/tokens.css`.
 - Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed. Vite reports the existing large MapLibre and deck.gl chunk advisory.
 - Human corrections: none recorded.
+
+## FE-11 — National layer and province selection
+
+- Prompt: Render sample province data, an energy legend, the Nakhon Sawan pilot focus, and a province detail card; clicking the pilot province flies to its tile.
+- Files produced: `src/map/layers/provinces.ts`; updated `src/state/store.ts`, `src/map/MapView.tsx`, `src/map/Legend.tsx`, `src/App.tsx`, and `src/theme/tokens.css`.
+- Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed. Vite reports the existing large MapLibre and deck.gl chunk advisory.
+- Human corrections: none recorded.

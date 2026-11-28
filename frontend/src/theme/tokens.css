@@ -144,6 +144,17 @@ button { cursor: pointer; }
 .legend-energy-ramp { display: block; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--leaf), var(--gold)); }
 .legend-range { display: flex; justify-content: space-between; margin-top: 4px; color: var(--muted); font-size: 9px; }
 .maplibregl-ctrl-group { border-radius: 8px !important; overflow: hidden; }
+.province-detail { color: var(--ink); }
+.province-detail h2 { margin: 5px 0 2px; color: var(--forest); font-size: 20px; }
+.province-detail p[lang="th"] { margin: 0 0 11px; color: var(--muted); }
+.province-detail .pilot-pill { display: inline-flex; margin-bottom: 14px; padding: 4px 8px; border: 1px solid var(--gold-deep); border-radius: 999px; color: var(--gold-deep); font-size: 9px; font-weight: 700; }
+.province-estimate { display: grid; gap: 5px; margin: 12px 0; padding: 11px; border-radius: 8px; background: var(--cream); }
+.province-estimate strong { color: var(--forest); font: 600 20px "Space Grotesk", sans-serif; }
+.province-detail dl { display: grid; gap: 0; margin: 0; }
+.province-detail dl div { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, var(--forest) 12%, transparent); font-size: 10px; }
+.province-detail dt { color: var(--muted); }
+.province-detail dd { margin: 0; color: var(--forest); font-weight: 600; text-align: right; }
+.province-detail .province-source { margin: 12px 0 0; color: var(--muted); font-size: 9px; }
 .maplibregl-ctrl-attrib { font: 10px "IBM Plex Sans", sans-serif; }
 .maplibregl-ctrl-bottom-right { right: calc(var(--right-panel-width) + var(--map-inset)); bottom: var(--map-inset); }
 .right-collapsed .maplibregl-ctrl-bottom-right { right: var(--map-inset); }

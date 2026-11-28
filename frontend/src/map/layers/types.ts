@@ -1,5 +1,5 @@
 export interface MapHit {
-  kind: "plot" | "group" | "buyer";
+  kind: "plot" | "group" | "buyer" | "province";
   id: string;
   label: string;
   x: number;

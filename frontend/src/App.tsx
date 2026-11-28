@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { advanceMockStep, isMockMode } from "./api/client";
+import { fmtRange } from "./lib/format";
 import { MapView } from "./map/MapView";
 import { useAppStore } from "./state/store";
 
@@ -13,6 +14,7 @@ export function App() {
   const setRightCollapsed = useAppStore((state) => state.setRightCollapsed);
   const view = useAppStore((state) => state.view);
   const setView = useAppStore((state) => state.setView);
+  const selectedProvince = useAppStore((state) => state.selectedProvince);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -101,8 +103,31 @@ export function App() {
       </aside>
       <MapView />
       <aside className="details panel" aria-label="Details panel">
-        <h2>Details</h2>
-        <p>Select a plot, group, or province to inspect its estimate.</p>
+        {selectedProvince ? (
+          <article className="province-detail card">
+            <span className="eyebrow">Province estimate · {selectedProvince.code}</span>
+            <h2>{selectedProvince.name_en}</h2>
+            <p lang="th">{selectedProvince.name_th}</p>
+            {selectedProvince.detailed && <span className="pilot-pill">Detailed mapping (pilot)</span>}
+            <div className="province-estimate">
+              <span className="eyebrow">Estimated residue</span>
+              <strong>{fmtRange(selectedProvince.est_tonnes.low, selectedProvince.est_tonnes.high, "t")}</strong>
+            </div>
+            <dl>
+              <div><dt>Electricity potential</dt><dd>{fmtRange(selectedProvince.est_mwh.low, selectedProvince.est_mwh.high, "MWh")}</dd></div>
+              <div><dt>Hotspots last season</dt><dd>{selectedProvince.hotspots_last_season.toLocaleString()}</dd></div>
+              <div><dt>Crop mix · sugarcane</dt><dd>{(selectedProvince.by_crop.sugarcane ?? 0).toLocaleString()} t</dd></div>
+              <div><dt>Crop mix · rice</dt><dd>{(selectedProvince.by_crop.rice ?? 0).toLocaleString()} t</dd></div>
+              <div><dt>Crop mix · maize</dt><dd>{(selectedProvince.by_crop.maize ?? 0).toLocaleString()} t</dd></div>
+            </dl>
+            <p className="province-source">Indicative estimate · {selectedProvince.source}</p>
+          </article>
+        ) : (
+          <>
+            <h2>Details</h2>
+            <p>Select a plot, group, or province to inspect its estimate.</p>
+          </>
+        )}
       </aside>
     </main>
   );

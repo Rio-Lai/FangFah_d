@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Map, NavigationControl } from "maplibre-gl";
 import { MapboxOverlay } from "@deck.gl/mapbox";
-import type { Buyer, Group, NationalResponse, PlotFeature, PlotsResponse, Tile } from "../api/types";
+import type { Buyer, Group, NationalResponse, PlotFeature, PlotsResponse, ProvinceProps, Tile } from "../api/types";
 import { apiAsset, apiGet, connectEvents } from "../api/client";
 import { useAppStore } from "../state/store";
 import { getThemeColors } from "../theme/theme";
@@ -10,6 +10,7 @@ import { cameraPadding, cameraPresets, flyToPreset, playIntro } from "./camera";
 import { Legend } from "./Legend";
 import { createBuyerLayer } from "./layers/buyers";
 import { createGroupLayers } from "./layers/groups";
+import { createProvinceLayer } from "./layers/provinces";
 import type { MapHit } from "./layers/types";
 import { createPlotLayers } from "./layers/plots";
 import { basemapForView, usesTerrain } from "./views";
@@ -49,6 +50,8 @@ export function MapView() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isTileZoom, setIsTileZoom] = useState(false);
   const [tile, setTile] = useState<Tile | null>(null);
+  const [national, setNational] = useState<NationalResponse | null>(null);
+  const [isNationalView, setIsNationalView] = useState(true);
   const [plots, setPlots] = useState<PlotFeature[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const [buyers, setBuyers] = useState<Buyer[]>([]);
@@ -60,6 +63,7 @@ export function MapView() {
   const leftCollapsed = useAppStore((state) => state.leftCollapsed);
   const rightCollapsed = useAppStore((state) => state.rightCollapsed);
   const select = useAppStore((state) => state.select);
+  const setSelectedProvince = useAppStore((state) => state.setSelectedProvince);
   const basemap = basemapForView(view);
   const padding = useMemo(
     () => cameraPadding(leftCollapsed, rightCollapsed),
@@ -94,6 +98,7 @@ export function MapView() {
 
     const handleLoad = () => {
       addTerrain(map, usesTerrain(initialView));
+      setIsNationalView(map.getZoom() < 7.5);
       setIsLoaded(true);
     };
     map.once("load", handleLoad);
@@ -119,6 +124,7 @@ export function MapView() {
     ])
       .then(([national, tile, plotsResponse, groups, buyers]) => {
         if (cancelled) return;
+        setNational(national);
         setTile(tile);
         setPlots(plotsResponse.features);
         setGroups(groups);
@@ -173,15 +179,34 @@ export function MapView() {
     const overlay = overlayRef.current;
     if (!overlay || !isLoaded) return;
     const colors = getThemeColors();
-    const onSelect = (id: string) => select(id);
+    const onSelect = (id: string) => {
+      select(id);
+      setSelectedProvince(null);
+    };
+    const onSelectProvince = (province: ProvinceProps) => {
+      select(province.code);
+      setSelectedProvince(province);
+      if (province.name_en === "Nakhon Sawan" && presets && mapRef.current) {
+        cancelIntroRef.current?.();
+        flyToPreset(mapRef.current, "tile", presets, paddingRef.current);
+      }
+    };
     overlay.setProps({
       layers: [
+        ...(national ? createProvinceLayer(
+          national,
+          view === "3d_energy" ? "3d_energy" : view === "map" ? "map" : "satellite",
+          isNationalView,
+          colors,
+          setHovered,
+          onSelectProvince,
+        ) : []),
         ...createPlotLayers(plots, view === "3d_energy" ? "3d_energy" : view === "map" ? "map" : "satellite", colors, pulsePlotId, setHovered, onSelect),
         ...createGroupLayers(groups, colors, setHovered, onSelect),
         createBuyerLayer(buyers, colors, setHovered, onSelect),
       ],
     });
-  }, [buyers, groups, isLoaded, plots, pulsePlotId, select, view]);
+  }, [buyers, groups, isLoaded, isNationalView, national, plots, presets, pulsePlotId, select, setSelectedProvince, view]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -194,7 +219,10 @@ export function MapView() {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !isLoaded) return;
-    const updateTileZoom = () => setIsTileZoom(map.getZoom() >= 10 && view !== "map");
+    const updateTileZoom = () => {
+      setIsNationalView(map.getZoom() < 7.5);
+      setIsTileZoom(map.getZoom() >= 10 && view !== "map");
+    };
     map.on("zoom", updateTileZoom);
     updateTileZoom();
     return () => {
@@ -254,7 +282,7 @@ export function MapView() {
       <div className="map-label">
         Thailand <span>›</span> Nakhon Sawan <span>›</span> Takhli tile
       </div>
-      <Legend view={view} />
+      <Legend view={view} national={isNationalView} />
       <div className="map-canvas" ref={containerRef} aria-label="Interactive FangFah map" />
       {tile && isTileZoom && (
         <div className="imagery-badge">Sentinel-2 · {tile.imagery_date ?? "SAMPLE"}</div>

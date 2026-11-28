@@ -15,12 +15,13 @@ const CROP_COLORS = [
   ["Cassava", "var(--crop-cassava)"],
 ] as const;
 
-export function Legend({ view }: { view: View }) {
+export function Legend({ view, national = false }: { view: View; national?: boolean }) {
+  const showEnergy = national || view === "3d_energy";
   const entries = view === "map" ? CROP_COLORS : STATUS_COLORS;
   return (
-    <aside className="map-legend card" aria-label={`${view === "map" ? "Crop" : "Plot status"} legend`}>
-      <span className="eyebrow">{view === "3d_energy" ? "Electricity potential" : view === "map" ? "Crop" : "Plot status"}</span>
-      {view === "3d_energy" ? (
+    <aside className="map-legend card" aria-label={`${showEnergy ? "Electricity potential" : view === "map" ? "Crop" : "Plot status"} legend`}>
+      <span className="eyebrow">{showEnergy ? "Electricity potential" : view === "map" ? "Crop" : "Plot status"}</span>
+      {showEnergy ? (
         <>
           <span className="legend-energy-ramp" aria-hidden="true" />
           <span className="legend-range"><span>Lower MWh</span><span>Higher MWh</span></span>
