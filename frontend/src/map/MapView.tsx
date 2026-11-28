@@ -90,7 +90,7 @@ export function MapView() {
       center: [101.5, 13.5],
       zoom: 4.5,
       maxPitch: 60,
-      cooperativeGestures: true,
+      cooperativeGestures: false,
       preserveDrawingBuffer: false,
       attributionControl: { compact: true },
     });

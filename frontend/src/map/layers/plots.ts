@@ -49,7 +49,7 @@ function onFeatureHover(info: PickingInfo<PlotFeature>, onHover: HoverHandler) {
     id: properties.id,
     x: info.x,
     y: info.y,
-    label: `Plot ${properties.id} · ${properties.crop} · ${properties.status} · ${fmtRange(properties.est.tonnes.low, properties.est.tonnes.high, "t")}`,
+    label: `Plot ${properties.id} · ${properties.crop} · ${properties.status} · ${properties.est ? fmtRange(properties.est.tonnes.low, properties.est.tonnes.high, "t") : "estimate unavailable"}`,
   });
 }
 
@@ -62,7 +62,7 @@ export function createPlotLayers(
   onSelect: SelectHandler,
   onOpenFarm: SelectHandler,
 ) {
-  const maxEnergy = Math.max(0, ...data.map(({ properties }) => properties.est.mwh_electric));
+  const maxEnergy = Math.max(0, ...data.map(({ properties }) => properties.est?.mwh_electric ?? 0));
   let lastClick: { id: string; at: number } | null = null;
   const plots = new GeoJsonLayer<PlotFeature>({
     id: "plots",
@@ -72,7 +72,7 @@ export function createPlotLayers(
     highlightColor: colors.gold,
     filled: true,
     stroked: true,
-    extruded: view === "3d_energy",
+    extruded: view === "3d_energy" && data.some(({ properties }) => properties.est !== null),
     wireframe: false,
     getFillColor: (feature) => fillColor(feature as unknown as PlotFeature, view, colors),
     getLineColor: (feature) => lineColor(feature as unknown as PlotFeature, view, colors),
@@ -81,7 +81,7 @@ export function createPlotLayers(
     lineWidthMinPixels: 1,
     getElevation: (feature) => {
       if (maxEnergy <= 0) return 0;
-      return ((feature as unknown as PlotFeature).properties.est.mwh_electric / maxEnergy) * 600;
+      return (((feature as unknown as PlotFeature).properties.est?.mwh_electric ?? 0) / maxEnergy) * 600;
     },
     elevationScale: 1,
     updateTriggers: {

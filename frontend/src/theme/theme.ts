@@ -55,8 +55,8 @@ export function getThemeColors(element: HTMLElement = document.documentElement):
     colorNames.map((name) => [name, parseColor(styles.getPropertyValue(`--${name}`))]),
   ) as ThemeColors;
   const opacity = (name: string) => Number.parseFloat(styles.getPropertyValue(name));
-  colors["plot-estimated-outline"][3] = opacity("--plot-estimated-outline-opacity");
-  colors["plot-estimated-fill"][3] = opacity("--plot-estimated-fill-opacity");
-  colors["plot-listed-fill"][3] = opacity("--plot-listed-fill-opacity");
+  colors["plot-estimated-outline"][3] = Math.round(opacity("--plot-estimated-outline-opacity") * 255);
+  colors["plot-estimated-fill"][3] = Math.round(opacity("--plot-estimated-fill-opacity") * 255);
+  colors["plot-listed-fill"][3] = Math.round(opacity("--plot-listed-fill-opacity") * 255);
   return colors;
 }

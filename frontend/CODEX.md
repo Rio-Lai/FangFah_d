@@ -57,3 +57,12 @@ Record each ticket's prompt, files produced, checks performed, and any human cor
 - Files produced: updated `src/App.tsx`, `src/api/client.ts`, `src/map/MapView.tsx`, and `src/theme/tokens.css`.
 - Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed. Vite reports the existing large MapLibre and deck.gl chunk advisory.
 - Human corrections: none recorded.
+
+## FE-90 — Visual polish and handoff
+
+- Prompt: Polish the demo handoff, capture the 1440×900 demo beats, and record the checks and visual verification.
+- Review feedback considered: guarded missing energy estimates, made map gestures scroll-friendly, extracted the province detail card, and added shared number formatting. Updated deck.gl alpha conversion so CSS opacity values map to RGBA byte alpha.
+- Files produced: `scripts/capture-shots.mjs` captures overview, demo steps 3–6, keyboard help, and the Satellite → Map → 3D → Satellite cycle; updated `package.json`, `src/App.tsx`, `src/api/types.ts`, `src/farm3d/FarmView.tsx`, `src/lib/format.ts`, `src/lib/format.test.ts`, `src/map/MapView.tsx`, `src/map/layers/plots.ts`, `src/map/layers/provinces.ts`, `src/theme/theme.ts`; added `src/panels/right/ProvinceCard.tsx`.
+- Visual verification: inspected the 1440×900 browser preview and confirmed Satellite → Map → 3D → Satellite, the map legends, and imagery label returned after switching back. The automated script additionally checks the active view and imagery label across that cycle.
+- Screenshot status: `npm run shots` is ready for a normal local Playwright browser install. This environment could not launch Chromium (macOS MachPortRendezvous permission denied), so no PNGs were written to `docs-shots/` here.
+- Checks: `npm run lint`, `npm run build`, `npm test` (2 tests), and `git diff --check` passed. Vite reports the existing large MapLibre and deck.gl chunk advisory.

@@ -4,19 +4,15 @@ import { Map } from "maplibre-gl";
 import type { GeoJSONSource } from "maplibre-gl";
 import type { PlotFeature } from "../api/types";
 import { apiGet } from "../api/client";
+import { getThemeColors } from "../theme/theme";
 import { styleForBasemap } from "../map/basemaps";
 
 type FarmMode = "satellite" | "ndvi" | "energy";
 const MODE_LABELS: Record<FarmMode, string> = { satellite: "Satellite", ndvi: "NDVI", energy: "Energy" };
 
-function cssRgb(token: string) {
-  const value = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
-  const color = getComputedStyle(document.documentElement).getPropertyValue(value.startsWith("var(") ? value.slice(4, -1) : token).trim() || value;
-  const match = /^#([\da-f]{6})$/i.exec(color);
-  if (!match?.[1]) return "rgb(217 168 69)";
-  const hex = match[1];
-  const channels = [0, 2, 4].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16));
-  return `rgb(${channels[0]} ${channels[1]} ${channels[2]})`;
+function cssRgb(token: "gold" | "gold-deep" | "cream" | "leaf") {
+  const [red, green, blue] = getThemeColors()[token];
+  return `rgb(${red} ${green} ${blue})`;
 }
 
 function timelineIndex(months: PlotFeature["properties"]["ndvi_series"], date: string | null) {
@@ -84,7 +80,7 @@ export function FarmView({ plotId, onClose }: { plotId: string; onClose: () => v
       zoom: 14,
       pitch: mode === "ndvi" ? 0 : 60,
       attributionControl: { compact: true },
-      cooperativeGestures: true,
+      cooperativeGestures: false,
     });
     mapRef.current = map;
     map.once("load", () => {
@@ -98,31 +94,31 @@ export function FarmView({ plotId, onClose }: { plotId: string; onClose: () => v
           properties: {
             ...plot.properties,
             ndvi: monthValueRef.current ?? 0,
-            mwh: plot.properties.est.mwh_electric,
+            mwh: plot.properties.est?.mwh_electric ?? 0,
           },
         },
       });
-      if (mode === "energy") {
+      if (mode === "energy" && plot.properties.est) {
         map.addLayer({
           id: "farm-energy",
           type: "fill-extrusion",
           source: "farm-plot",
           paint: {
-            "fill-extrusion-color": cssRgb("--gold"),
+            "fill-extrusion-color": cssRgb("gold"),
             "fill-extrusion-height": ["*", ["get", "mwh"], 12],
             "fill-extrusion-base": 0,
             "fill-extrusion-opacity": 0.82,
           },
         });
       } else {
-        const gold = cssRgb(mode === "ndvi" ? "--gold-deep" : "--gold");
-        const leaf = cssRgb("--leaf");
+        const gold = cssRgb(mode === "ndvi" ? "gold-deep" : "gold");
+        const leaf = cssRgb("leaf");
         map.addLayer({
           id: "farm-plot-fill",
           type: "fill",
           source: "farm-plot",
           paint: {
-            "fill-color": mode === "ndvi" ? ["interpolate", ["linear"], ["get", "ndvi"], 0, gold, 0.7, leaf] : cssRgb("--cream"),
+            "fill-color": mode === "ndvi" ? ["interpolate", ["linear"], ["get", "ndvi"], 0, gold, 0.7, leaf] : cssRgb("cream"),
             "fill-opacity": mode === "ndvi" ? 0.88 : 0.2,
           },
         });
@@ -130,7 +126,7 @@ export function FarmView({ plotId, onClose }: { plotId: string; onClose: () => v
           id: "farm-plot-outline",
           type: "line",
           source: "farm-plot",
-          paint: { "line-color": cssRgb("--gold"), "line-width": 2 },
+          paint: { "line-color": cssRgb("gold"), "line-width": 2 },
         });
       }
       if (mode === "satellite" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -164,7 +160,7 @@ export function FarmView({ plotId, onClose }: { plotId: string; onClose: () => v
     const source = mapRef.current?.getSource("farm-plot") as GeoJSONSource | undefined;
     source?.setData({
       ...plot,
-      properties: { ...plot.properties, ndvi: month.ndvi, mwh: plot.properties.est.mwh_electric },
+      properties: { ...plot.properties, ndvi: month.ndvi, mwh: plot.properties.est?.mwh_electric ?? 0 },
     });
   }, [month?.ndvi, plot]);
 
@@ -202,7 +198,7 @@ export function FarmView({ plotId, onClose }: { plotId: string; onClose: () => v
         {(Object.keys(MODE_LABELS) as FarmMode[]).map((option) => (
           <button key={option} type="button" aria-pressed={mode === option} onClick={() => setMode(option)}>{MODE_LABELS[option]}</button>
         ))}
-        {mode === "energy" && plot && <span className="farm-energy-value">{energyLabel(plot.properties.est.mwh_electric)}</span>}
+        {mode === "energy" && plot && <span className="farm-energy-value">{plot.properties.est ? energyLabel(plot.properties.est.mwh_electric) : "Estimate unavailable"}</span>}
       </nav>
       <div className="farm-map" ref={mapNode} aria-label={`${MODE_LABELS[mode]} plot view`}>
         {!plot && <span className="farm-loading" role={loadError ? "alert" : "status"}>{loadError ?? "Loading plot sample…"}</span>}

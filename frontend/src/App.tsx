@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { advanceMockStep, apiPost, isMockMode } from "./api/client";
-import { fmtRange } from "./lib/format";
 import { MapView } from "./map/MapView";
+import { ProvinceCard } from "./panels/right/ProvinceCard";
 import { useAppStore } from "./state/store";
 
 const P0_VIEWS = ["satellite", "map", "3d_energy"] as const;
@@ -132,24 +132,7 @@ export function App() {
       <MapView />
       <aside className="details panel" aria-label="Details panel">
         {selectedProvince ? (
-          <article className="province-detail card">
-            <span className="eyebrow">Province estimate · {selectedProvince.code}</span>
-            <h2>{selectedProvince.name_en}</h2>
-            <p lang="th">{selectedProvince.name_th}</p>
-            {selectedProvince.detailed && <span className="pilot-pill">Detailed mapping (pilot)</span>}
-            <div className="province-estimate">
-              <span className="eyebrow">Estimated residue</span>
-              <strong>{fmtRange(selectedProvince.est_tonnes.low, selectedProvince.est_tonnes.high, "t")}</strong>
-            </div>
-            <dl>
-              <div><dt>Electricity potential</dt><dd>{fmtRange(selectedProvince.est_mwh.low, selectedProvince.est_mwh.high, "MWh")}</dd></div>
-              <div><dt>Hotspots last season</dt><dd>{selectedProvince.hotspots_last_season.toLocaleString()}</dd></div>
-              <div><dt>Crop mix · sugarcane</dt><dd>{(selectedProvince.by_crop.sugarcane ?? 0).toLocaleString()} t</dd></div>
-              <div><dt>Crop mix · rice</dt><dd>{(selectedProvince.by_crop.rice ?? 0).toLocaleString()} t</dd></div>
-              <div><dt>Crop mix · maize</dt><dd>{(selectedProvince.by_crop.maize ?? 0).toLocaleString()} t</dd></div>
-            </dl>
-            <p className="province-source">Indicative estimate · {selectedProvince.source}</p>
-          </article>
+          <ProvinceCard province={selectedProvince} />
         ) : (
           <>
             <h2>Details</h2>

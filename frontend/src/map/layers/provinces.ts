@@ -3,6 +3,7 @@ import { GeoJsonLayer, TextLayer } from "@deck.gl/layers";
 import type { PickingInfo } from "@deck.gl/core";
 import type { NationalResponse, ProvinceProps } from "../../api/types";
 import type { ThemeColors } from "../../theme/theme";
+import { fmtNumber } from "../../lib/format";
 import type { HoverHandler } from "./types";
 
 type ProvinceFeature = GeoJSON.Feature<GeoJSON.Geometry, ProvinceProps>;
@@ -61,7 +62,7 @@ export function createProvinceLayer(
         id: feature.properties.code,
         x: info.x,
         y: info.y,
-        label: `${feature.properties.name_en} · ${feature.properties.est_mwh.mid.toLocaleString()} MWh${feature.properties.detailed ? " · Detailed mapping (pilot)" : ""}`,
+        label: `${feature.properties.name_en} · ${fmtNumber(feature.properties.est_mwh.mid)} MWh${feature.properties.detailed ? " · Detailed mapping (pilot)" : ""}`,
       } : null);
     },
     onClick: (info: PickingInfo<ProvinceFeature>) => {

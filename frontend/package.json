@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest run",
-    "shots": "playwright test"
+    "shots": "node scripts/capture-shots.mjs"
   },
   "dependencies": {
     "@deck.gl/aggregation-layers": "^9.4.2",
