@@ -16,7 +16,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   await page.goto(`${baseUrl}/?demo=1`, { waitUntil: "domcontentloaded" });
   await page.locator(".maplibregl-canvas").waitFor({ state: "visible", timeout: 30000 });
-  await page.waitForTimeout(4800);
+  await page.waitForTimeout(6500);
   await page.screenshot({ path: resolve(outputDirectory, "00-demo-overview.png") });
 
   const beats = [
@@ -30,7 +30,7 @@ try {
     await page.waitForFunction((expected) =>
       document.querySelector(".demo-badge")?.textContent?.includes(`STEP ${expected}`), step,
     { timeout: 10000 });
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(1500);
     await page.screenshot({ path: resolve(outputDirectory, filename) });
   }
   await page.keyboard.press("?");
@@ -48,7 +48,7 @@ try {
     await page.waitForFunction((expectedView) =>
       document.querySelector(`.view-option[title="${expectedView} view"]`)?.getAttribute("aria-pressed") === "true",
     view);
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(3500);
     await page.locator(".imagery-badge").waitFor({ state: sentinelVisible ? "visible" : "hidden" });
     await page.screenshot({ path: resolve(outputDirectory, filename) });
   }
