@@ -1,0 +1,13 @@
+{
+  "bounds": [
+    100.30294422820614,
+    15.21606268384555,
+    100.39662667308505,
+    15.307008206823278
+  ],
+  "district": "Takhli",
+  "province": "Nakhon Sawan",
+  "imagery_date": "2025-12-01",
+  "png_url": "/seed/tile_s2.png",
+  "source": "SATELLITE"
+}

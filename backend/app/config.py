@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     line_channel_access_token: str = ""
     firms_map_key: str = ""
     demo_snap_plot_id: str = "NS-014"
+    demo_reset_token: str = ""
     reset_db: bool = False
     demo_auto_accept: bool = True
 

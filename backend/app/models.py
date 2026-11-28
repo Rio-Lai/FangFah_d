@@ -33,7 +33,7 @@ class PlotProps(BaseModel):
     photo_check: dict[str, Any] | None = None
     owner_alias: str | None = None
     listed_at: str | None = None
-    est: Estimate
+    est: Estimate | None = None
     source: str
 
 

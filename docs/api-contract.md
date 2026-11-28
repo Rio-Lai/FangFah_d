@@ -20,7 +20,7 @@ interface PlotProps {
   ndvi_series: { month: string; ndvi: number }[];
   fire_check: { checked_at: string; hotspots_500m: number; nearest_m: number | null } | null;
   photo_check: { residue_present: boolean; looks_burned: boolean; bale_count: number | null; confidence: number } | null;
-  owner_alias: string | null; listed_at: string | null; est: Estimate; source: Source;
+  owner_alias: string | null; listed_at: string | null; est: Estimate | null; source: Source;
 }
 interface Group {
   id: string; name: string; plot_ids: string[]; total_tonnes: Range;
@@ -78,6 +78,10 @@ interface Hotspot { lng: number; lat: number; date: string; frp: number | null }
 | POST | `/api/assistant` | question, mode, target, context, optional image/history | `{ answer, actions, model }` |
 | POST | `/api/demo/step` | `{ n }` | `{ ok, step }` |
 | POST | `/api/demo/reset` | — | `{ ok }` |
+
+## Contract amendment CT-01 — unknown-crop estimates
+
+For plots whose crop is `unknown`, `est` is `null`. The backend must not invent an estimate or apply another crop's factors. Frontend consumers must show the plot without rendering estimate values when `est` is null. This amendment was explicitly selected by the project owner; Rio's FE-02 ticket updates the TypeScript type and fixtures.
 
 ## Server-Sent Events
 

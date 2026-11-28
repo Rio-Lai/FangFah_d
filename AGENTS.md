@@ -12,7 +12,8 @@
 ## Ownership and coordination
 
 - Rio owns `frontend/` only.
-- Neil owns `backend/`, root files, `docs/`, and `tickets/`.
+- Ake owns `demo/` only (rehearsal notes and stage materials; no application code or credentials).
+- Neil owns `backend/`, root files, `docs/`, `tickets/`, and `handoffs/`.
 - Do not edit another owner's files. Contract changes require a Neil-owned contract ticket, followed by a Rio ticket updating TypeScript types and fixtures.
 - Use one ticket per branch: `fe/<ticket-id>-<slug>` or `be/<ticket-id>-<slug>`; submit a PR to `main`.
 - Log Codex prompts, changed files, and human corrections in the owner’s `CODEX.md`.
