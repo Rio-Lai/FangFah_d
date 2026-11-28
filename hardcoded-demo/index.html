@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FangFah · ฟางฟ้า — residue pickup map (demo)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 26%22%3E%3Cpath d=%22M5 15 A10 10 0 0 1 25 15 Z%22 fill=%22%23D9A845%22/%3E%3Crect x=%222%22 y=%2218%22 width=%2226%22 height=%222.4%22 fill=%22%23D9A845%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link href="styles.css" rel="stylesheet">
+</head>
+<body>
+<header id="hdr">
+  <div class="logo" title="FangFah">
+    <svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true">
+      <path d="M5 15 A10 10 0 0 1 25 15 Z" fill="#D9A845"/>
+      <rect x="2" y="18" width="26" height="2.4" rx="1.2" fill="#D9A845"/>
+      <rect x="6" y="22.6" width="18" height="2.4" rx="1.2" fill="#D9A845" opacity=".75"/>
+    </svg>
+    <span class="logo-en">FangFah</span><span class="logo-th">ฟางฟ้า</span>
+  </div>
+  <div class="views" id="viewChips">
+    <button data-view="satellite" class="chip on">Satellite</button>
+    <button data-view="map" class="chip">Map</button>
+    <button data-view="energy" class="chip">3D energy</button>
+  </div>
+  <div class="hdr-spacer"></div>
+  <span class="demo-chip" title="All figures are scripted sample data">demo data</span>
+  <button id="btnMyPlot" class="btn-gold">📍 My farm plot</button>
+  <div class="viewas"><span class="va-dot"></span>View as: <b>Farmer · Somchai</b><span class="va-caret">▾</span></div>
+</header>
+
+<main id="app">
+  <aside id="left" class="panel">
+    <div class="panel-head">
+      <div class="ph-title">Community</div>
+      <button class="collapse" data-panel="left" title="Collapse ( [ )">‹</button>
+    </div>
+    <div class="tabs" id="leftTabs">
+      <button data-tab="groups" class="tab on">Groups</button>
+      <button data-tab="buyers" class="tab">Buyers <span class="badge" id="buyersBadge" hidden>1</span></button>
+      <button data-tab="activity" class="tab">Activity</button>
+    </div>
+    <div class="left-body">
+      <div id="threadList" class="thread-list"></div>
+      <div id="threadView" class="thread-view">
+        <div id="threadHead" class="thread-head"></div>
+        <div id="threadMsgs" class="msgs"></div>
+        <form id="composer" class="composer" autocomplete="off">
+          <input id="composerInput" type="text" placeholder="Message as Somchai…  (Enter to send)">
+          <button type="submit" title="Send">➤</button>
+        </form>
+      </div>
+      <div id="activityView" class="activity" hidden></div>
+    </div>
+  </aside>
+  <button class="reopen" id="reopenLeft" data-panel="left" title="Show Community ( [ )">›</button>
+
+  <section id="mapwrap">
+    <div id="map"></div>
+    <div id="caption" class="map-caption">Estimated crop residue by province (sample) · click a province</div>
+    <div id="miniBar" class="mini-bar" hidden></div>
+    <div id="toasts" class="toasts"></div>
+    <div id="legend" class="legend"></div>
+    <div id="tooltip" class="tooltip" hidden></div>
+    <div id="ctxMenu" class="ctx" hidden>
+      <button id="ctxAsk">✦ Ask Clicky about this plot</button>
+      <button id="ctxOpen">Open plot details</button>
+    </div>
+    <div id="mapBadge" class="map-badge" hidden></div>
+  </section>
+
+  <button class="reopen right" id="reopenRight" data-panel="right" title="Show details ( ] )">‹</button>
+  <aside id="right" class="panel">
+    <div class="panel-head">
+      <div class="ph-title">Details</div>
+      <button class="collapse" data-panel="right" title="Collapse ( ] )">›</button>
+    </div>
+    <div id="cardScroll" class="card-scroll"><div id="card"></div></div>
+    <div id="clicky" class="clicky">
+      <div class="ck-head">
+        <svg class="ck-avatar" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+          <circle cx="13" cy="13" r="13" fill="#2A3830"/>
+          <path d="M6 15 A7 7 0 0 1 20 15 Z" fill="#D9A845"/>
+          <rect x="5" y="17" width="16" height="1.8" rx=".9" fill="#D9A845"/>
+        </svg>
+        <div><div class="ck-name">Clicky</div><div class="ck-sub">ask about anything on the map</div></div>
+      </div>
+      <div id="ckMsgs" class="ck-msgs"></div>
+      <div id="ckChips" class="ck-chips"></div>
+      <form id="ckForm" class="ck-form" autocomplete="off">
+        <input id="ckInput" type="text" placeholder="Ask Clicky…">
+        <button type="submit">Ask</button>
+      </form>
+    </div>
+  </aside>
+</main>
+
+<div id="help" class="help" hidden>
+  <div class="help-card">
+    <div class="help-title">Keyboard</div>
+    <table>
+      <tr><td><kbd>M</kbd></td><td>Fly to my farm plot</td></tr>
+      <tr><td><kbd>1</kbd></td><td>Thailand view</td></tr>
+      <tr><td><kbd>2</kbd></td><td>Nakhon Sawan view</td></tr>
+      <tr><td><kbd>V</kbd></td><td>Cycle Satellite / Map / 3D energy</td></tr>
+      <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Collapse left / right panel</td></tr>
+      <tr><td><kbd>\</kbd></td><td>Next LINE step (1–4)</td></tr>
+      <tr><td><kbd>Shift</kbd>+<kbd>\</kbd></td><td>Reset LINE sequence</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close menus</td></tr>
+      <tr><td><kbd>?</kbd></td><td>This help</td></tr>
+    </table>
+    <div class="help-foot">LINE step: <b id="helpStep">0</b>/4 · <button id="btnReset" class="link">reset demo</button></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="national.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

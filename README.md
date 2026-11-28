@@ -49,3 +49,13 @@ npm run dev
 For live integrations, copy `backend/.env.example` to `backend/.env` and enter values after `=` with no quotes or spaces. For example, `OPENAI_API_KEY=sk-...` and `LINE_CHANNEL_SECRET=...`. `DEMO_RESET_TOKEN` is a separate local secret required by the demo-reset endpoint. `FIRMS_MAP_KEY` is optional; blank means no hotspot rows. `NGROK_AUTHTOKEN` configures the separate ngrok program and is not needed for local web/API use. Keep populated `.env` files local and never commit them or paste secrets into team chats.
 
 Start the API from `backend/` so it loads `backend/.env`. Live LINE/OpenAI rehearsal still requires valid service credentials, an externally reachable LINE webhook URL, and Ake's phone.
+
+## Hard-coded demo (for the demo video)
+
+`hardcoded-demo/` is a self-contained, scripted version of the FangFah web app used for the submission video. It needs no backend or API keys: all data, chats, LINE messages and Clicky answers are pre-written demo data.
+
+- Run it: open `hardcoded-demo/index.html` in a browser (internet needed for the map tiles), or `cd hardcoded-demo && python3 -m http.server 8080` and open http://localhost:8080.
+- Keys: **M** fly to my farm plot · **\\** next LINE message step · **Shift+\\** reset · **V** cycle views · **1/2** camera presets · **[ ]** panels · **?** help.
+- Click any province for its residue, energy and value estimate (sample data); right-click anything to ask Clicky.
+
+The full app (FastAPI backend, LINE bot, satellite seed pipeline, React frontend) is in `backend/` and `frontend/`.
