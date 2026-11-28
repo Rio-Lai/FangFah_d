@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Map, NavigationControl } from "maplibre-gl";
 import { MapboxOverlay } from "@deck.gl/mapbox";
-import type { NationalResponse, Tile } from "../api/types";
-import { apiAsset, apiGet } from "../api/client";
+import type { Buyer, Group, NationalResponse, PlotFeature, PlotsResponse, Tile } from "../api/types";
+import { apiAsset, apiGet, connectEvents } from "../api/client";
 import { useAppStore } from "../state/store";
+import { getThemeColors } from "../theme/theme";
 import { addTerrain, styleForBasemap } from "./basemaps";
 import { cameraPadding, cameraPresets, flyToPreset, playIntro } from "./camera";
+import { createBuyerLayer } from "./layers/buyers";
+import { createGroupLayers } from "./layers/groups";
+import type { MapHit } from "./layers/types";
+import { createPlotLayers } from "./layers/plots";
 import { basemapForView, usesTerrain } from "./views";
 
 function updateSentinelLayer(map: Map, tile: Tile, enabled: boolean) {
@@ -36,17 +41,24 @@ function updateSentinelLayer(map: Map, tile: Tile, enabled: boolean) {
 export function MapView() {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
+  const overlayRef = useRef<MapboxOverlay | null>(null);
   const cancelIntroRef = useRef<(() => void) | null>(null);
   const paddingRef = useRef(cameraPadding(false, false));
   const currentBasemapRef = useRef(basemapForView(useAppStore.getState().view));
   const [isLoaded, setIsLoaded] = useState(false);
   const [isTileZoom, setIsTileZoom] = useState(false);
   const [tile, setTile] = useState<Tile | null>(null);
+  const [plots, setPlots] = useState<PlotFeature[]>([]);
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [buyers, setBuyers] = useState<Buyer[]>([]);
+  const [hovered, setHovered] = useState<MapHit | null>(null);
+  const [pulsePlotId, setPulsePlotId] = useState<string | null>(null);
   const [presets, setPresets] = useState<ReturnType<typeof cameraPresets> | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
   const view = useAppStore((state) => state.view);
   const leftCollapsed = useAppStore((state) => state.leftCollapsed);
   const rightCollapsed = useAppStore((state) => state.rightCollapsed);
+  const select = useAppStore((state) => state.select);
   const basemap = basemapForView(view);
   const padding = useMemo(
     () => cameraPadding(leftCollapsed, rightCollapsed),
@@ -75,6 +87,7 @@ export function MapView() {
     });
     mapRef.current = map;
     const deckOverlay = new MapboxOverlay({ interleaved: true, layers: [] });
+    overlayRef.current = deckOverlay;
     map.addControl(deckOverlay);
     map.addControl(new NavigationControl({ visualizePitch: true }), "bottom-right");
 
@@ -89,16 +102,26 @@ export function MapView() {
       map.off("load", handleLoad);
       map.remove();
       mapRef.current = null;
+      overlayRef.current = null;
     };
   }, []);
 
   useEffect(() => {
     if (!isLoaded) return;
     let cancelled = false;
-    void Promise.all([apiGet<NationalResponse>("/api/national"), apiGet<Tile>("/api/tile")])
-      .then(([national, tile]) => {
+    void Promise.all([
+      apiGet<NationalResponse>("/api/national"),
+      apiGet<Tile>("/api/tile"),
+      apiGet<PlotsResponse>("/api/plots"),
+      apiGet<Group[]>("/api/groups"),
+      apiGet<Buyer[]>("/api/buyers"),
+    ])
+      .then(([national, tile, plotsResponse, groups, buyers]) => {
         if (cancelled) return;
         setTile(tile);
+        setPlots(plotsResponse.features);
+        setGroups(groups);
+        setBuyers(buyers);
         setPresets(cameraPresets(national, tile));
       })
       .catch((error: unknown) => {
@@ -109,6 +132,55 @@ export function MapView() {
       cancelled = true;
     };
   }, [isLoaded]);
+
+  useEffect(() => {
+    let pulseTimer: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = connectEvents((event) => {
+      if (event.type === "plot.listed") {
+        setPlots((current) => current.map((plot) =>
+          plot.properties.id === event.plot.properties.id ? event.plot : plot,
+        ));
+        setPulsePlotId(event.plot.properties.id);
+        if (pulseTimer) clearTimeout(pulseTimer);
+        pulseTimer = setTimeout(() => setPulsePlotId(null), 650);
+      } else if (event.type === "group.formed" || event.type === "group.updated") {
+        setGroups((current) => current.some(({ id }) => id === event.group.id)
+          ? current.map((group) => group.id === event.group.id ? event.group : group)
+          : [...current, event.group],
+        );
+        if (event.type === "group.formed") {
+          setPlots((current) => current.map((plot) => event.group.plot_ids.includes(plot.properties.id)
+            ? { ...plot, properties: { ...plot.properties, group_id: event.group.id, status: "grouped" } }
+            : plot,
+          ));
+        } else if (event.group.status === "accepted" || event.group.status === "collected") {
+          const status: "accepted" | "collected" = event.group.status === "accepted" ? "accepted" : "collected";
+          setPlots((current) => current.map((plot) => event.group.plot_ids.includes(plot.properties.id)
+            ? { ...plot, properties: { ...plot.properties, status } }
+            : plot,
+          ));
+        }
+      }
+    });
+    return () => {
+      unsubscribe();
+      if (pulseTimer) clearTimeout(pulseTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay || !isLoaded) return;
+    const colors = getThemeColors();
+    const onSelect = (id: string) => select(id);
+    overlay.setProps({
+      layers: [
+        ...createPlotLayers(plots, view === "3d_energy" ? "3d_energy" : view === "map" ? "map" : "satellite", colors, pulsePlotId, setHovered, onSelect),
+        ...createGroupLayers(groups, colors, setHovered, onSelect),
+        createBuyerLayer(buyers, colors, setHovered, onSelect),
+      ],
+    });
+  }, [buyers, groups, isLoaded, plots, pulsePlotId, select, view]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -184,6 +256,11 @@ export function MapView() {
       <div className="map-canvas" ref={containerRef} aria-label="Interactive FangFah map" />
       {tile && isTileZoom && (
         <div className="imagery-badge">Sentinel-2 · {tile.imagery_date ?? "SAMPLE"}</div>
+      )}
+      {hovered && (
+        <div className="map-tooltip" style={{ left: hovered.x + 12, top: hovered.y + 12 }} role="status">
+          {hovered.label}
+        </div>
       )}
       {mapError && <div className="map-error card" role="status">Map data unavailable: {mapError}</div>}
     </section>

@@ -130,6 +130,7 @@ button { cursor: pointer; }
 .left-collapsed .imagery-badge { left: var(--map-inset); }
 .map-error { position: absolute; top: 52px; right: calc(var(--right-panel-width) + var(--map-inset)); z-index: 1; max-width: 360px; }
 .right-collapsed .map-error { right: var(--map-inset); }
+.map-tooltip { position: absolute; z-index: 2; max-width: 280px; pointer-events: none; padding: 7px 9px; border: 1px solid color-mix(in srgb, var(--gold-deep) 35%, transparent); border-radius: 7px; background: var(--paper); color: var(--ink); box-shadow: 0 5px 18px color-mix(in srgb, var(--forest) 24%, transparent); font-size: 11px; }
 .maplibregl-ctrl-group { border-radius: 8px !important; overflow: hidden; }
 .maplibregl-ctrl-attrib { font: 10px "IBM Plex Sans", sans-serif; }
 .maplibregl-ctrl-bottom-right { right: calc(var(--right-panel-width) + var(--map-inset)); bottom: var(--map-inset); }

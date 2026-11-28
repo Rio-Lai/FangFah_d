@@ -22,3 +22,10 @@ Record each ticket's prompt, files produced, checks performed, and any human cor
 - Files produced: `frontend/src/map/MapView.tsx`, `frontend/src/map/basemaps.ts`, `frontend/src/map/camera.ts`, `frontend/src/map/views.ts`; updated `frontend/src/App.tsx`, `frontend/src/state/store.ts`, `frontend/src/theme/tokens.css`, `frontend/src/api/fixtures/demo.json`, and `frontend/vite.config.ts`.
 - Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed; verified live map rendering and the `[` panel shortcut in the browser.
 - Human corrections: none recorded.
+
+## FE-12 — Map layers and live status
+
+- Prompt: Render plots, groups, and buyers as pickable deck.gl layers; show hover details and listing pulses; keep map data current from API events.
+- Files produced: `src/map/layers/types.ts`, `src/map/layers/plots.ts`, `src/map/layers/groups.ts`, `src/map/layers/buyers.ts`; updated `src/map/MapView.tsx` and `src/theme/tokens.css`; added `@deck.gl/extensions` for dashed group hulls.
+- Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed. Vite reports the existing large MapLibre and deck.gl chunk advisory.
+- Human corrections: none recorded.
