@@ -15,3 +15,10 @@ Record each ticket's prompt, files produced, checks performed, and any human cor
 - Files produced: `frontend/src/api/types.ts`, `frontend/src/api/client.ts`, `frontend/src/api/fixtures/demo.json`; updated `frontend/src/App.tsx` to wire mock replay shortcuts.
 - Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed.
 - Human corrections: none recorded.
+
+## FE-10 — Map core
+
+- Prompt: Add MapLibre with an interleaved deck.gl overlay, Esri imagery and CARTO Positron basemaps, satellite-only Terrarium terrain, the Sentinel-2 image overlay, camera presets and intro, and panel-aware camera padding.
+- Files produced: `frontend/src/map/MapView.tsx`, `frontend/src/map/basemaps.ts`, `frontend/src/map/camera.ts`, `frontend/src/map/views.ts`; updated `frontend/src/App.tsx`, `frontend/src/state/store.ts`, `frontend/src/theme/tokens.css`, `frontend/src/api/fixtures/demo.json`, and `frontend/vite.config.ts`.
+- Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed; verified live map rendering and the `[` panel shortcut in the browser.
+- Human corrections: none recorded.

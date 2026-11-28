@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { advanceMockStep, isMockMode } from "./api/client";
-
-const narrowViewport = () =>
-  typeof window !== "undefined" && window.matchMedia("(max-width: 1099px)").matches;
+import { MapView } from "./map/MapView";
+import { useAppStore } from "./state/store";
 
 export function App() {
-  const [leftCollapsed, setLeftCollapsed] = useState(narrowViewport);
-  const [rightCollapsed, setRightCollapsed] = useState(false);
+  const leftCollapsed = useAppStore((state) => state.leftCollapsed);
+  const rightCollapsed = useAppStore((state) => state.rightCollapsed);
+  const setLeftCollapsed = useAppStore((state) => state.setLeftCollapsed);
+  const setRightCollapsed = useAppStore((state) => state.setRightCollapsed);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -21,15 +22,15 @@ export function App() {
         advanceMockStep(event.shiftKey ? -1 : 1);
       } else if (event.key === "[") {
         event.preventDefault();
-        setLeftCollapsed((collapsed) => !collapsed);
+        setLeftCollapsed(!leftCollapsed);
       } else if (event.key === "]") {
         event.preventDefault();
-        setRightCollapsed((collapsed) => !collapsed);
+        setRightCollapsed(!rightCollapsed);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [leftCollapsed, rightCollapsed, setLeftCollapsed, setRightCollapsed]);
 
   const shellClasses = [
     "app-shell",
@@ -43,6 +44,7 @@ export function App() {
     <main className={shellClasses}>
       <header className="topbar">
         <strong className="brand">
+          <span className="sunset-brand-mark" aria-hidden="true" />
           <span>FangFah</span>
           <span lang="th">ฟางฟ้า</span>
         </strong>
@@ -55,7 +57,7 @@ export function App() {
             aria-label={leftCollapsed ? "Open Community panel" : "Collapse Community panel"}
             aria-expanded={!leftCollapsed}
             title="Toggle Community panel ([)"
-            onClick={() => setLeftCollapsed((collapsed) => !collapsed)}
+            onClick={() => setLeftCollapsed(!leftCollapsed)}
           >
             [
           </button>
@@ -65,7 +67,7 @@ export function App() {
             aria-label={rightCollapsed ? "Open Details panel" : "Collapse Details panel"}
             aria-expanded={!rightCollapsed}
             title="Toggle Details panel (])"
-            onClick={() => setRightCollapsed((collapsed) => !collapsed)}
+            onClick={() => setRightCollapsed(!rightCollapsed)}
           >
             ]
           </button>
@@ -75,16 +77,7 @@ export function App() {
         <h2>Community</h2>
         <p>Pickup groups, buyer requests, and activity will appear here.</p>
       </aside>
-      <section className="map-placeholder" aria-label="Map workspace">
-        <div className="map-label">
-          Thailand <span>›</span> Nakhon Sawan <span>›</span> Takhli pilot
-        </div>
-        <div className="pilot-tile">
-          <span className="sunset-motif" aria-hidden="true" />
-          <span>TAKHLI PILOT</span>
-          <strong>Map layers connect here</strong>
-        </div>
-      </section>
+      <MapView />
       <aside className="details panel" aria-label="Details panel">
         <h2>Details</h2>
         <p>Select a plot, group, or province to inspect its estimate.</p>
