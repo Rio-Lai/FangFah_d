@@ -2,6 +2,13 @@
 
 Record each ticket's prompt, files produced, checks performed, and any human corrections below.
 
+## FE-02 — CT-01 nullable estimate compatibility
+
+- Prompt: align the frontend plot contract and map layer with CT-01; include an unknown-crop fixture; avoid estimate rendering/extrusion when `est` is null and avoid zero-energy division.
+- Files: `src/api/types.ts`, `src/api/fixtures/demo.json`, `src/map/layers/plots.ts`.
+- Checks: not run in this workspace.
+- Human correction: unknown crops use the neutral estimated-plot fill instead of being colored as sugarcane.
+
 ## FE-00 — Frontend scaffold correction
 
 - Prompt: Align the starter with SPEC §9.5 and §9.1; add responsive shell, design tokens, fonts, required tooling/dependencies, Vite env types, and a first real test.
@@ -57,3 +64,10 @@ Record each ticket's prompt, files produced, checks performed, and any human cor
 - Files produced: updated `src/App.tsx`, `src/api/client.ts`, `src/map/MapView.tsx`, and `src/theme/tokens.css`.
 - Checks: `npm run lint`, `npm run build`, `npm test`, and `git diff --check` passed. Vite reports the existing large MapLibre and deck.gl chunk advisory.
 - Human corrections: none recorded.
+
+## Integration — nullable estimate contract
+
+- Prompt: Neil asked to bring the backend and Rio's latest frontend changes onto `main`.
+- Files adjusted: merged FE-02 nullable-estimate guards into the later FE-80 plot layers; updated `src/farm3d/FarmView.tsx` to show an unavailable-estimate message and use zero extrusion for unknown estimates.
+- Checks: integrated `npm run build` passed. Vite emitted its existing advisory about MapLibre/deck.gl chunks exceeding 500 kB.
+- Human corrections: none.

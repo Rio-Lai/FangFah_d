@@ -98,7 +98,7 @@ export function FarmView({ plotId, onClose }: { plotId: string; onClose: () => v
           properties: {
             ...plot.properties,
             ndvi: monthValueRef.current ?? 0,
-            mwh: plot.properties.est.mwh_electric,
+            mwh: plot.properties.est?.mwh_electric ?? 0,
           },
         },
       });
@@ -164,7 +164,7 @@ export function FarmView({ plotId, onClose }: { plotId: string; onClose: () => v
     const source = mapRef.current?.getSource("farm-plot") as GeoJSONSource | undefined;
     source?.setData({
       ...plot,
-      properties: { ...plot.properties, ndvi: month.ndvi, mwh: plot.properties.est.mwh_electric },
+      properties: { ...plot.properties, ndvi: month.ndvi, mwh: plot.properties.est?.mwh_electric ?? 0 },
     });
   }, [month?.ndvi, plot]);
 
@@ -202,7 +202,7 @@ export function FarmView({ plotId, onClose }: { plotId: string; onClose: () => v
         {(Object.keys(MODE_LABELS) as FarmMode[]).map((option) => (
           <button key={option} type="button" aria-pressed={mode === option} onClick={() => setMode(option)}>{MODE_LABELS[option]}</button>
         ))}
-        {mode === "energy" && plot && <span className="farm-energy-value">{energyLabel(plot.properties.est.mwh_electric)}</span>}
+        {mode === "energy" && plot && <span className="farm-energy-value">{plot.properties.est ? energyLabel(plot.properties.est.mwh_electric) : "Energy estimate unavailable"}</span>}
       </nav>
       <div className="farm-map" ref={mapNode} aria-label={`${MODE_LABELS[mode]} plot view`}>
         {!plot && <span className="farm-loading" role={loadError ? "alert" : "status"}>{loadError ?? "Loading plot sample…"}</span>}
