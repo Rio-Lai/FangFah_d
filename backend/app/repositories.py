@@ -21,8 +21,6 @@ def load_seed(name: str, default: Any = None) -> Any:
 def initialize_database(reset: bool = False) -> None:
     path = Path(get_settings().database_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    if reset and path.exists():
-        path.unlink()
     with sqlite3.connect(path) as db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, line_user_id TEXT UNIQUE, alias TEXT, persona TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);

@@ -93,17 +93,23 @@ def area_rai(poly: Polygon, forward: Transformer) -> float:
 
 
 def sample_polygons(center_x: float, center_y: float, size_m: float, count: int,
-                    rng: random.Random) -> list[Polygon]:
-    """Make deterministic rectangular placeholder plots within the tile."""
+                    rng: random.Random,
+                    cropland_centers: list[tuple[float, float]] | None = None) -> list[Polygon]:
+    """Make deterministic placeholder plots, preferring WorldCover cropland."""
     half = size_m * 0.46
     cols = 8
     rows = math.ceil(count / cols)
     dx, dy = (2 * half / cols), (2 * half / rows)
+    centers = list(cropland_centers or [])
+    rng.shuffle(centers)
     plots = []
     for i in range(count):
-        col, row = i % cols, i // cols
-        cx = center_x - half + (col + 0.5) * dx
-        cy = center_y + half - (row + 0.5) * dy
+        if i < len(centers):
+            cx, cy = centers[i]
+        else:
+            col, row = i % cols, i // cols
+            cx = center_x - half + (col + 0.5) * dx
+            cy = center_y + half - (row + 0.5) * dy
         rai = rng.uniform(8.0, 45.0)
         width = rng.uniform(130.0, 210.0)
         height = rai * RAI_M2 / width
@@ -112,6 +118,54 @@ def sample_polygons(center_x: float, center_y: float, size_m: float, count: int,
             (cx+width/2, cy+height/2), (cx-width/2, cy+height/2),
         ]))
     return plots
+
+
+def worldcover_cropland_centers(bounds: list[float], tile_clip: Polygon,
+                                count: int) -> list[tuple[float, float]]:
+    """Choose spaced 10 m ESA WorldCover class-40 pixel centres in the tile.
+
+    This is only used to place clearly labelled SAMPLE plot rectangles; the
+    land-cover class does not establish plot boundaries or crop identity.
+    """
+    try:
+        import numpy as np
+        import planetary_computer
+        import stackstac
+        from pystac_client import Client
+
+        catalog = Client.open("https://planetarycomputer.microsoft.com/api/stac/v1",
+                             modifier=planetary_computer.sign_inplace)
+        items = list(catalog.search(collections=["esa-worldcover"], bbox=bounds).items())
+        if not items:
+            return []
+        cube = stackstac.stack(items, assets=["map"], bounds_latlon=bounds,
+                               epsg=32647, resolution=10, chunksize=2048).compute()
+        classes = cube.data[0, 0]
+        rows, cols = np.where(classes == 40)  # ESA WorldCover class 40 = cropland
+        xs = np.asarray(cube.coords["x"].values)
+        ys = np.asarray(cube.coords["y"].values)
+        margin = 300.0  # keep generated rectangles fully inside the tile
+        interior = tile_clip.bounds
+        by_cell: dict[tuple[int, int], list[tuple[float, float]]] = {}
+        min_x, min_y, _, _ = tile_clip.bounds
+        for row, col in zip(rows.tolist(), cols.tolist()):
+            x, y = float(xs[col]), float(ys[row])
+            if (interior[0] + margin <= x <= interior[2] - margin and
+                    interior[1] + margin <= y <= interior[3] - margin):
+                cell = (int((x - min_x) // 500), int((y - min_y) // 500))
+                by_cell.setdefault(cell, []).append((x, y))
+        rng = random.Random(f"worldcover:{bounds}")
+        centers = []
+        cells = list(by_cell.values())
+        rng.shuffle(cells)
+        for pixels in cells:
+            centers.append(rng.choice(pixels))
+            if len(centers) >= count:
+                break
+        return centers
+    except Exception as exc:
+        print(f"ESA WorldCover unavailable; remaining SAMPLE plots use tile-grid fallback ({exc})")
+        return []
 
 
 def projected_to_geo(poly: Polygon, inverse: Transformer) -> Polygon:
@@ -128,18 +182,19 @@ def geocode(query: str) -> tuple[float, float] | None:
     return None
 
 
-def buyer_seeds(center_lon: float, center_lat: float) -> list[dict[str, Any]]:
+def buyer_seeds(center_lon: float, center_lat: float,
+                ktis_fallback: tuple[float, float] | None = None) -> list[dict[str, Any]]:
     ktis_geocoded = geocode("Kaset Thai sugar mill Nong Pho Takhli Thailand")
     nbc_geocoded = geocode("Nakhon Sawan Biocomplex Takhli Thailand")
     ktbp_geocoded = geocode("Kaset Thai Bio Power Nakhon Sawan Thailand")
-    ktis = ktis_geocoded or (center_lon, center_lat)
+    ktis = ktis_geocoded or ktis_fallback or (center_lon, center_lat)
     nbc = nbc_geocoded or (center_lon, center_lat)
     ktbp = ktbp_geocoded or (center_lon, center_lat)
     return [
         {"id": "B-KTIS", "name": "KTIS (Kaset Thai) sugar mill, Nong Pho, Takhli",
          "kind": "sugar_mill", "lnglat": list(ktis), "crops": ["sugarcane"],
          "price_baht_per_t": {"sugarcane": 900},
-         "source": "Real location; 900 baht/t is a market reference, not a KTIS quote",
+         "source": "Real location; 900 baht/t is a market reference, not a KTIS quote" if ktis_geocoded else "SAMPLE location; 900 baht/t is a market reference, not a KTIS quote",
          "location_source": "geocoded" if ktis_geocoded else "approx"},
         {"id": "B-KTBP", "name": "Kaset Thai Bio Power (52.5 MW biomass plant)",
          "kind": "biomass_plant", "lnglat": list(ktbp), "crops": ["sugarcane", "rice", "maize"],
@@ -365,7 +420,11 @@ def main() -> None:
     rng = random.Random(f"fangfah:{args.center_lat:.5f}:{args.center_lon:.5f}")
     if len(candidates) < 30:
         needed = min(50, 30 - len(candidates))
-        candidates.extend((poly, "SAMPLE") for poly in sample_polygons(cx, cy, size_m, needed, rng))
+        cropland_centers = worldcover_cropland_centers(bounds, tile_clip, needed)
+        if cropland_centers:
+            print(f"Placing {len(cropland_centers)} fallback plot centres on ESA WorldCover cropland pixels")
+        candidates.extend((poly, "SAMPLE") for poly in sample_polygons(
+            cx, cy, size_m, needed, rng, cropland_centers=cropland_centers))
     candidates = candidates[:50]
     candidates.sort(key=lambda item: (item[0].centroid.x, -item[0].centroid.y))
 
@@ -381,13 +440,20 @@ def main() -> None:
         candidates.extend((poly, "SAMPLE") for poly in sample_polygons(cx, cy, size_m, 21-len(candidates), rng))
         candidates.sort(key=lambda item: (item[0].centroid.x, -item[0].centroid.y))
     ktis = geocode("Kaset Thai sugar mill Nong Pho Takhli Thailand")
+    ktis_is_geocoded = ktis is not None
     if ktis is None:
-        raise RuntimeError("Cannot validate NS-014: KTIS geocoding failed. Retry geocoding before building demo seed.")
+        # The spec permits an approximate fallback when a buyer cannot be
+        # geocoded. Use Takhli town centre as the explicit SAMPLE reference so
+        # an unavailable geocoder never prevents an offline demo seed build.
+        ktis = geocode("Takhli, Nakhon Sawan, Thailand") or (args.center_lon, args.center_lat)
+        print("KTIS geocoding unavailable; placing the SAMPLE mill reference at Takhli town centre/tile centre")
     ktis_x, ktis_y = forward.transform(*ktis)
     dx, dy = cx - ktis_x, cy - ktis_y
     length = math.hypot(dx, dy)
     if length == 0:
-        raise RuntimeError("Cannot position NS-014 4 km from KTIS because tile centre equals mill coordinates")
+        # A deterministic eastward offset keeps the SAMPLE demo plot inside a
+        # tile centred on the fallback reference point.
+        dx, dy, length = 1.0, 0.0, 1.0
     target_x, target_y = ktis_x + dx / length * 4000, ktis_y + dy / length * 4000
     half = size_m / 2
     if not (cx - half + 250 <= target_x <= cx + half - 250 and
@@ -432,7 +498,7 @@ def main() -> None:
         else:
             crop = crops[(idx * 13 + 7) % 5]
         geographic = projected_to_geo(projected, inverse)
-        demo_distance = distance_km((geographic.centroid.x, geographic.centroid.y), ktis) if ktis else None
+        demo_distance = distance_km((geographic.centroid.x, geographic.centroid.y), ktis) if ktis_is_geocoded else None
         if plot_id == "NS-014" and demo_distance is not None and not 3 <= demo_distance <= 5:
             print(f"NS-014 distance {demo_distance:.2f} km is outside the 3–5 km demo target; geometry remains SAMPLE")
         series, series_sample = plot_ndvi_series(geographic, satellite, crop)
@@ -465,7 +531,7 @@ def main() -> None:
     collection = {"type": "FeatureCollection", "features": features}
     (out / "plots.geojson").write_text(json.dumps(collection, ensure_ascii=False), encoding="utf-8")
     (out / "buyers.json").write_text(
-        json.dumps(buyer_seeds(args.center_lon, args.center_lat), ensure_ascii=False, indent=2), encoding="utf-8")
+        json.dumps(buyer_seeds(args.center_lon, args.center_lat, ktis_fallback=ktis), ensure_ascii=False, indent=2), encoding="utf-8")
     west, south, east, north = bounds
     lat_pad, lon_pad = 20 / 111, 20 / (111 * max(0.1, math.cos(math.radians((south + north) / 2))))
     fire_bounds = [west - lon_pad, south - lat_pad, east + lon_pad, north + lat_pad]

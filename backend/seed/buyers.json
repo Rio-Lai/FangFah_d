@@ -1,0 +1,86 @@
+[
+  {
+    "id": "B-KTIS",
+    "name": "KTIS (Kaset Thai) sugar mill, Nong Pho, Takhli",
+    "kind": "sugar_mill",
+    "lnglat": [
+      100.3497755,
+      15.2615395
+    ],
+    "crops": [
+      "sugarcane"
+    ],
+    "price_baht_per_t": {
+      "sugarcane": 900
+    },
+    "source": "SAMPLE location; 900 baht/t is a market reference, not a KTIS quote",
+    "location_source": "approx"
+  },
+  {
+    "id": "B-KTBP",
+    "name": "Kaset Thai Bio Power (52.5 MW biomass plant)",
+    "kind": "biomass_plant",
+    "lnglat": [
+      100.3497755,
+      15.2615395
+    ],
+    "crops": [
+      "sugarcane",
+      "rice",
+      "maize"
+    ],
+    "price_baht_per_t": {
+      "sugarcane": 900,
+      "rice": 1250,
+      "maize": 600
+    },
+    "source": "Real plant; maize price SAMPLE",
+    "location_source": "approx"
+  },
+  {
+    "id": "B-NBC",
+    "name": "Nakhon Sawan Biocomplex (85 MW biomass power), Takhli",
+    "kind": "biomass_plant",
+    "lnglat": [
+      100.3497755,
+      15.2615395
+    ],
+    "crops": [
+      "sugarcane",
+      "rice",
+      "maize",
+      "cassava"
+    ],
+    "price_baht_per_t": {
+      "sugarcane": 900,
+      "rice": 1250,
+      "maize": 600,
+      "cassava": 500
+    },
+    "source": "Real complex; maize and cassava prices SAMPLE",
+    "location_source": "approx"
+  },
+  {
+    "id": "B-DEMO",
+    "name": "Demo Mill",
+    "kind": "sugar_mill",
+    "lnglat": [
+      100.3497755,
+      15.2615395
+    ],
+    "crops": [
+      "sugarcane",
+      "rice",
+      "maize",
+      "cassava"
+    ],
+    "price_baht_per_t": {
+      "sugarcane": 900,
+      "rice": 1250,
+      "maize": 600,
+      "cassava": 500
+    },
+    "source": "SAMPLE",
+    "location_source": "approx"
+  }
+]

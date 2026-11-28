@@ -1,14 +1,16 @@
 from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
-from app.api import assistant, demo, events, health, listings, read_routes, requests, threads
+from app.api import assistant, demo, events, group_plans, health, listings, read_routes, requests, search, threads
 from app.config import get_settings
 from app.line.handlers import on_follow, on_message, on_postback
 from app.line.webhook import clear_handlers, configure_handler, router as line_webhook_router
 from app.repositories import initialize_database
+from pathlib import Path
 
 settings = get_settings()
 
@@ -46,11 +48,21 @@ app.include_router(health.router)
 app.include_router(events.router)
 app.include_router(listings.router)
 app.include_router(read_routes.router)
+app.include_router(search.router)
+app.include_router(group_plans.router)
 app.include_router(assistant.router)
 app.include_router(demo.router)
 app.include_router(requests.router)
 app.include_router(threads.router)
 app.include_router(line_webhook_router)
+
+
+@app.get("/seed/tile_s2.png", include_in_schema=False)
+def tile_preview():
+    image_path = Path(__file__).resolve().parents[1] / "seed" / "tile_s2.png"
+    if not image_path.is_file():
+        raise HTTPException(404, "Tile preview is not available")
+    return FileResponse(image_path, media_type="image/png")
 
 
 if __name__ == "__main__":
