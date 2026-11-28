@@ -16,6 +16,12 @@ Ownership: `frontend/` only. Neil owns backend, root, and docs. Use one branch p
 - Implement all contract types from `docs/api-contract.md`, fixture responses for each endpoint, mock actions and demo event stream for steps 3–6.
 - Acceptance: fixture payloads match the shared contract, all fixtures carry SAMPLE provenance where appropriate, and mock mode works without a backend.
 
+### FE-02 — Contract sync for unknown-crop estimates — P0, CONTRACT follow-up
+
+- Paths: `frontend/src/api/types.ts`, frontend fixtures and estimate/detail rendering only.
+- Update `PlotProps.est` to `Estimate | null`; ensure fixtures and UI handle unknown-crop plots without an estimate block or fabricated values.
+- Acceptance: frontend types match CT-01 in `docs/api-contract.md`; unknown crop remains visible and clearly has no estimate.
+
 ## Wave 1 — core map and buyer workflow
 
 ### FE-10 — Map core — P0
