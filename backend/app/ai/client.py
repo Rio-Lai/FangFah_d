@@ -12,7 +12,12 @@ class AIUnavailable(RuntimeError):
     """Raised when the AI service cannot safely process a request."""
 
 
-async def create_response(input_items: list[dict[str, Any]], *, max_output_tokens: int = 600) -> tuple[str, str]:
+async def create_response(
+    input_items: list[dict[str, Any]],
+    *,
+    max_output_tokens: int = 600,
+    text_format: dict[str, Any] | None = None,
+) -> tuple[str, str]:
     settings = get_settings()
     if not settings.openai_api_key:
         raise AIUnavailable("Assistant is not configured: set OPENAI_API_KEY in backend/.env")
@@ -24,13 +29,16 @@ async def create_response(input_items: list[dict[str, Any]], *, max_output_token
     for index, model in enumerate(models):
         client = AsyncOpenAI(api_key=settings.openai_api_key, timeout=10.0, max_retries=0)
         try:
+            request: dict[str, Any] = {
+                "model": model,
+                "input": input_items,
+                "max_output_tokens": max_output_tokens,
+                "reasoning": {"effort": "low"},
+            }
+            if text_format is not None:
+                request["text"] = {"format": text_format}
             response = await asyncio.wait_for(
-                client.responses.create(
-                    model=model,
-                    input=input_items,
-                    max_output_tokens=max_output_tokens,
-                    reasoning={"effort": "low"},
-                ),
+                client.responses.create(**request),
                 timeout=10.0,
             )
             return response.output_text, model

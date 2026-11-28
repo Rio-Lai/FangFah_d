@@ -4,8 +4,10 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import assistant, events, health, listings, read_routes
+from app.api import assistant, demo, events, health, listings, read_routes, requests, threads
 from app.config import get_settings
+from app.line.handlers import on_follow, on_message, on_postback
+from app.line.webhook import clear_handlers, configure_handler, router as line_webhook_router
 from app.repositories import initialize_database
 
 settings = get_settings()
@@ -24,6 +26,11 @@ def _allowed_origins() -> list[str]:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     initialize_database(reset=settings.reset_db)
+    clear_handlers()
+    if settings.line_channel_secret and settings.line_channel_access_token:
+        configure_handler("follow", on_follow)
+        configure_handler("message", on_message)
+        configure_handler("postback", on_postback)
     yield
 
 
@@ -40,6 +47,10 @@ app.include_router(events.router)
 app.include_router(listings.router)
 app.include_router(read_routes.router)
 app.include_router(assistant.router)
+app.include_router(demo.router)
+app.include_router(requests.router)
+app.include_router(threads.router)
+app.include_router(line_webhook_router)
 
 
 if __name__ == "__main__":

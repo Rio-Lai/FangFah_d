@@ -29,3 +29,4 @@ Use this note as the kickoff for Codex sessions working on FangFah. The source s
 - Rio pushes are not merged automatically. Neil’s Codex reviews each incoming PR/commit; `main` remains the integration point.
 - Contract changes require a Neil-owned CONTRACT ticket and a separate Rio follow-up.
 - Credential placeholders are empty. Each human obtains and stores their own authorized secrets locally; no collaborator API keys are created in this repository.
+- Neil keeps API/LINE/ngrok secrets and `DEMO_RESET_TOKEN` in ignored `backend/.env`; the demo reset endpoint requires the reset token and it must not be shipped in browser code.

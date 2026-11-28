@@ -15,6 +15,10 @@ Answer = Literal["yes", "no", "waiting"]
 RequestStatus = Literal["sent", "accepted", "declined"]
 
 
+class RequestConflictError(ValueError):
+    """Raised when an answer targets a request or plot that is no longer actionable."""
+
+
 class BuyerRequest(BaseModel):
     id: str
     buyer_id: str
@@ -55,6 +59,10 @@ def answer_request(request: BuyerRequest, plot_id: str, answer: Literal["yes", "
     """Return an updated request; reject answers from non-member plots."""
     if plot_id not in request.answers:
         raise ValueError(f"Plot {plot_id!r} is not a member of this request")
+    if request.status != "sent":
+        raise RequestConflictError("This request is no longer accepting answers")
+    if request.answers[plot_id] != "waiting":
+        raise RequestConflictError("This plot has already answered this request")
     answers = dict(request.answers)
     answers[plot_id] = answer
     status: RequestStatus
