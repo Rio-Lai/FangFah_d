@@ -200,7 +200,7 @@
   pilotEl.style.cursor = 'pointer'; pilotEl.addEventListener('click', flyToMyPlot);
   const pilot = new maplibregl.Marker({ element: pilotEl, anchor: 'top', offset: [0, 6] }).setLngLat(D.takhli).addTo(map);
   const meEl = el('div', 'm-me', 'MY PLOT · NS-014');
-  const meMarker = new maplibregl.Marker({ element: meEl, anchor: 'bottom', offset: [0, -20] }).setLngLat(OUR.centroid).addTo(map);
+  const meMarker = new maplibregl.Marker({ element: meEl, anchor: 'top', offset: [0, 16] }).setLngLat(OUR.centroid).addTo(map);
   const buyerEl = el('div', 'm-buyer', '<i>฿</i>' + D.buyer.name);
   const buyerMarker = new maplibregl.Marker({ element: buyerEl, anchor: 'left', offset: [-12, 0] }).setLngLat(D.buyer.coord).addTo(map);
   let checkMarkers = [];
